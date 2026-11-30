@@ -8,6 +8,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.EUI;
 using Content.Shared._Common.Consent;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Genitals.Prototypes;
 using Content.Shared._WG.Genitals.Systems;
@@ -52,6 +53,7 @@ public sealed partial class WGKnottingSystem : EntitySystem
     [Dependency] private GenitalsSystem _genitals = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PainSystem _pain = default!;
+    [Dependency] private SharedArousalSystem _arousal = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedJointSystem _joints = default!;
@@ -107,7 +109,7 @@ public sealed partial class WGKnottingSystem : EntitySystem
         return HasComp<BorgChassisComponent>(uid) || _genitals.IsAdult(uid);
     }
 
-    /// <summary>The giver qualifies: a borg, or an adult with a knotted shape.</summary>
+    /// <summary>The giver qualifies: a borg, or an adult with a knotted shape whose arousal is Full.</summary>
     public bool CanGive(EntityUid giver)
     {
         if (HasComp<BorgChassisComponent>(giver))
@@ -117,7 +119,8 @@ public sealed partial class WGKnottingSystem : EntitySystem
                && TryComp<GenitalsComponent>(giver, out var genitals)
                && genitals.Penis is { Shape: { } shape }
                && _proto.TryIndex(shape, out GenitalShapePrototype? proto)
-               && proto.Knotted;
+               && proto.Knotted
+               && _arousal.GetState((giver, genitals)) == ArousalState.Full;
     }
 
     /// <summary>One party's half of the check: consent, confirmation, presence, alive and free.</summary>

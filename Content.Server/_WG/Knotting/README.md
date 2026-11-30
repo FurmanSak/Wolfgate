@@ -3,7 +3,8 @@
 A consent-gated adult interaction. A giver links a receiver to them for five minutes, and either can drag the other
 while linked. Only these givers qualify:
 
-- an adult whose penis shape has `knotted: true` (Knotted, Barbed knotted, Hemipenes knotted, Tip-knotted);
+- an adult whose penis shape has `knotted: true` (Knotted, Barbed knotted, Hemipenes knotted, Tip-knotted)
+  and whose arousal in the Anatomy menu is Full;
 - a borg, which skips the shape check.
 
 Both parties need Adult content and the `WGKnotting` toggle on. Each must also have answered yes to the confirmation

@@ -51,7 +51,16 @@ public sealed class WGKnottingTest
     {
         var giver = Ready(entMan, GenitalConsentTestHelpers.SpawnPresentAdult(entMan, coords));
         SetMirror(entMan, giver, penis: new GenitalOrganState { Shape = PenisKnotted });
+        SetArousal(entMan, giver, 100);
         return giver;
+    }
+
+    /// <summary>Sets the raw arousal value: 70 and up is Full, 30 to 69 Partial.</summary>
+    private static void SetArousal(IEntityManager entMan, EntityUid uid, byte value)
+    {
+        var genitals = entMan.GetComponent<GenitalsComponent>(uid);
+        genitals.Arousal = value;
+        entMan.Dirty(uid, genitals);
     }
 
     private static FixedPoint2 Damage(IEntityManager entMan, EntityUid uid)
@@ -84,6 +93,10 @@ public sealed class WGKnottingTest
 
             Assert.That(knotting.CanKnot(giver, receiver), Is.True, "A ready pair must be able to knot.");
             Assert.That(knotting.CanKnot(receiver, giver), Is.False, "A receiver without a knotted shape is not a giver.");
+
+            SetArousal(entMan, giver, 50);
+            Assert.That(knotting.CanKnot(giver, receiver), Is.False, "A giver below Full arousal must not see Knot.");
+            SetArousal(entMan, giver, 100);
 
             entMan.RemoveComponent<WGKnotConfirmedComponent>(receiver);
             Assert.That(knotting.CanKnot(giver, receiver), Is.False, "An unconfirmed receiver must refuse.");
