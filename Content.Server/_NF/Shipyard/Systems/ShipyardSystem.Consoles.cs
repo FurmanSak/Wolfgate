@@ -600,6 +600,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return;
         }
 
+        var wgSoldStation = _station.GetOwningStation(shuttleUid); // WOLFGATE(Shipyard): read before the sale takes the ship apart
         var saleResult = TrySellShuttle(stationUid, shuttleUid, uid, out var bill);
         if (saleResult.Error != ShipyardSaleError.Success)
         {
@@ -623,6 +624,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
 
         RemComp<ShuttleDeedComponent>(targetId);
+        WGReleaseSoldShipKey(targetId, wgSoldStation); // WOLFGATE(Shipyard): a card keyed to the sold ship's records goes back to having none
 
         if (!voucherUsed)
         {
