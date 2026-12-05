@@ -14,6 +14,7 @@ using Content.Shared.Access.Components;
 using Content.Shared.Forensics.Components;
 using Content.Shared.Maps;
 using Content.Shared.Preferences;
+using Content.Shared.Roles;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.StationRecords;
 using Content.Shared.Tag;
@@ -208,5 +209,28 @@ public sealed partial class ShipyardSystem
         }
 
         _records.Synchronize(shuttleStation);
+    }
+
+    /// <summary>
+    /// Writes a crew record on the ship's station for a buying card that has none, such as a fresh agent ID, so the
+    /// card's record key can open the ship's doors. The record takes the name printed on the card, else the profile's.
+    /// </summary>
+    private void WGCreateBuyerRecord(EntityUid shuttleStation, EntityUid card, EntityUid buyer)
+    {
+        if (!_mind.TryGetMind(buyer, out _, out var mind)
+            || _prefManager.GetPreferencesOrNull(mind.UserId)?.SelectedCharacter is not HumanoidCharacterProfile profile
+            || !TryComp<StationRecordsComponent>(shuttleStation, out var records))
+        {
+            return;
+        }
+
+        var idCard = CompOrNull<IdCardComponent>(card);
+        string job = idCard != null && _manifest.GetJobFromID(idCard) is { } cardJob ? cardJob : "Contractor";
+        if (!_prototypeManager.HasIndex<JobPrototype>(job))
+            job = "Contractor";
+
+        var name = !string.IsNullOrEmpty(idCard?.FullName) ? idCard.FullName : profile.Name;
+        _records.CreateGeneralRecord(shuttleStation, card, name, profile.Age, profile.Species, profile.Gender, job,
+            CompOrNull<FingerprintComponent>(buyer)?.Fingerprint, CompOrNull<DnaComponent>(buyer)?.DNA, profile, records);
     }
 }
