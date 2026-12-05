@@ -2,6 +2,7 @@
 using Content.Server._NF.Bank;
 using Content.Server._NF.SectorServices;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server.Preferences.Managers;
 using Content.Server.Station.Systems;
 using Content.Server.StationRecords;
 using Content.Server.StationRecords.Systems;
@@ -15,6 +16,7 @@ using Content.Shared.Access.Systems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mind;
 using Content.Shared.Players;
+using Content.Shared.Preferences;
 using Content.Shared.Station.Components;
 using Content.Shared.StationRecords;
 using Robust.Shared.EntitySerialization.Systems;
@@ -62,6 +64,7 @@ public sealed class AgentIdShipPurchaseTest
             entMan.DeleteEntity(slotted);
 
             agentCard = entMan.SpawnEntity(AgentCard, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            Assert.That(entMan.System<SharedIdCardSystem>().TryChangeFullName(agentCard, Alias), Is.True);
             Assert.That(slots.TryInsert(console, ShipyardConsoleComponent.TargetIdCardSlotId, agentCard, null), Is.True);
         });
         await pair.RunTicksSync(5);
@@ -70,6 +73,9 @@ public sealed class AgentIdShipPurchaseTest
         {
             Assert.That(entMan.GetComponent<StationRecordKeyStorageComponent>(agentCard).Key, Is.Null,
                 "A fresh agent ID should start without a crew record.");
+            var profile = (HumanoidCharacterProfile) server.ResolveDependency<IServerPreferencesManager>()
+                .GetPreferences(session.UserId).SelectedCharacter;
+            Assert.That(profile.Name, Is.Not.EqualTo(Alias), "Precondition: the alias differs from the character's name.");
 
             var price = server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>(VesselProto).Price;
             var bank = entMan.EnsureComponent<BankAccountComponent>(customer);
@@ -87,7 +93,8 @@ public sealed class AgentIdShipPurchaseTest
             Assert.That(entMan.System<StationRecordsSystem>()
                     .TryGetRecord<GeneralStationRecord>(entMan.GetComponent<StationRecordKeyStorageComponent>(agentCard).Key!.Value, out var record),
                 Is.True);
-            Assert.That(record!.Fingerprint, Is.Null, "The record shouldn't tie the card to the buyer's fingerprints.");
+            Assert.That(record!.Name, Is.EqualTo(Alias), "The record should take the card's printed name, not the character's.");
+            Assert.That(record.Fingerprint, Is.Null, "The record shouldn't tie the card to the buyer's fingerprints.");
             Assert.That(record.DNA, Is.Null, "The record shouldn't tie the card to the buyer's DNA.");
             Assert.That(deed!.ShuttleUid, Is.Not.Null);
         });
