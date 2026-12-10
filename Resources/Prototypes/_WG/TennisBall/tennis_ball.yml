@@ -1,0 +1,36 @@
+- type: entity
+  parent: BaseItem
+  id: WGTennisBall
+  name: tennis ball
+  description: A fuzzy yellow-green ball that bounces off everything. Fits neatly in a mouth, for those with the jaws for it.
+  components:
+  - type: Sprite
+    sprite: _WG/TennisBall/tennis_ball.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+    sprite: _WG/TennisBall/tennis_ball.rsi
+  - type: Clothing
+    sprite: _WG/TennisBall/tennis_ball.rsi
+    slots: [ mask ]
+    quickEquip: false
+  - type: EmitSoundOnCollide
+    sound:
+      path: /Audio/Effects/Footsteps/bounce.ogg
+  - type: TileFrictionModifier
+    modifier: 0.1
+  - type: StaticPrice
+    price: 15
+  - type: Tag
+    tags:
+    - PetWearable # corgis, puppies and foxes take it in their mask slot
+
+- type: loadout
+  id: WGContractorTennisBall
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT1
+  price: 0
+  storage:
+    back:
+    - WGTennisBall
