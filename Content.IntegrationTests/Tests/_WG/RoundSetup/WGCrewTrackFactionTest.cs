@@ -16,6 +16,7 @@ public sealed class WGCrewTrackFactionTest
     [TestCase("TSF", "TSFHighComm", true)]
     [TestCase("TSF", "TSFCivilian", false)]
     [TestCase("TSFCivilian", "TSFCivilian", false)]
+    [TestCase("PDV", "PDVCivilian", false)]
     [TestCase("Colonial", "Colonial", true)]
     [TestCase("USSP", "TSF", false)]
     [TestCase("Underground", "Underground", false)]

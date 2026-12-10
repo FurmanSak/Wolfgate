@@ -16,7 +16,7 @@ namespace Content.Server._WG.RoundSetup;
 
 /// <summary>
 /// The crew tracker's target (#1302). A crew member may point it at any crewmate; a member of a regular faction may
-/// point it at any member of that faction, with or without a crew. Vagrants, TSFMC contractors and civilians, and
+/// point it at any member of that faction, with or without a crew. Vagrants, TSF contractors, PDV freemen and
 /// the Underground track only their own crew. It points only while the target's suit sensors give coordinates.
 /// </summary>
 public sealed partial class WGRoundSetupSystem
@@ -27,6 +27,7 @@ public sealed partial class WGRoundSetupSystem
     private static readonly HashSet<string> TrackRestrictedCompanies = new(StringComparer.Ordinal)
     {
         "TSFCivilian",
+        "PDVCivilian", // the PDV Freeman, the Dynasty's TSF Contractor; not playable today
         "Underground",
         "WGUnderground",
     };
