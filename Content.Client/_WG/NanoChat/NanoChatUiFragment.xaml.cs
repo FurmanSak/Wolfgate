@@ -107,6 +107,21 @@ public sealed partial class NanoChatUiFragment : BoxContainer
             OnMessageSent?.Invoke(NanoChatUiMessageType.ToggleMute, null, null, null);
         };
 
+        // Emoji picker (#982): emoji go only into ColoTalk; game chat strips them.
+        EmojiButton.Text = WGEmojiPicker.ButtonGlyph;
+        EmojiButton.Label.FontOverride = WGEmojiFontSystem.Stack(14);
+        EmojiButton.OnPressed += _ =>
+        {
+            var picker = new WGEmojiPicker();
+            picker.OnPicked += emoji =>
+            {
+                MessageInput.InsertAtCursor(emoji);
+                MessageInput.GrabKeyboardFocus();
+            };
+            UserInterfaceManager.ModalRoot.AddChild(picker);
+            picker.Open(UIBox2.FromDimensions(EmojiButton.GlobalPosition + new System.Numerics.Vector2(0, -WGEmojiPicker.Height), new System.Numerics.Vector2(WGEmojiPicker.Width, WGEmojiPicker.Height)));
+        };
+
         MessageInput.OnTextChanged += args =>
         {
             var length = args.Text.Length;

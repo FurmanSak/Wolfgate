@@ -95,7 +95,8 @@ public sealed partial class NanoChatMessageBubble : BoxContainer
             _ => markup,
         };
 
-        MessageText.SetMessage(FormattedMessage.FromMarkupPermissive(markup));
+        // The Default font tag carries the emoji fallback (WGEmojiFontSystem, #982).
+        MessageText.SetMessage(FormattedMessage.FromMarkupPermissive($"[font=\"Default\"]{markup}[/font]"));
         MessageText.Modulate = TextColor;
     }
 }
