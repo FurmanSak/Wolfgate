@@ -1,5 +1,9 @@
+using Content.Server._NF.Cargo.Components;
+using Content.Server._NF.Trade;
+using Content.Server._WG.CargoSales;
 using Content.Server._WG.Drydock;
 using Content.Server.Cargo.Systems;
+using Content.Server.Station.Systems;
 using Content.Shared._Mono.VendingMachine;
 using Content.Shared._WG.Construction;
 using Content.Shared.Construction.Components;
@@ -9,17 +13,21 @@ namespace Content.Server._WG.Construction;
 
 /// <summary>
 /// A flatpack bought from a vending machine, a trader or a bulk cargo order sells for a share of what was paid for it
-/// (#416), so buying one to sell it back always loses money. Every other flatpack, such as one found or made with a
-/// flatpacker, keeps its normal price. Salvaged hardware keeps the drydock's own resale share.
+/// (#416), so buying one to sell it back always loses money. A sale console's market bonus doesn't raise that share.
+/// Every other flatpack, such as one found or made with a flatpacker, keeps its normal price. Salvaged hardware keeps
+/// the drydock's own resale share.
 /// </summary>
 public sealed class WGFlatpackPriceSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private StationSystem _station = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<FlatpackComponent, PriceCalculationEvent>(OnPrice);
+        SubscribeLocalEvent<WGPalletSaleEvent>(OnSale);
+        SubscribeLocalEvent<WGPalletAppraisalEvent>(OnAppraisal);
     }
 
     private void OnPrice(Entity<FlatpackComponent> ent, ref PriceCalculationEvent args)
@@ -31,6 +39,37 @@ public sealed class WGFlatpackPriceSystem : EntitySystem
 
         args.Price = price;
         args.Handled = true;
+    }
+
+    private void OnSale(ref WGPalletSaleEvent args)
+    {
+        args.Cut += MarketBonus(args.Goods, args.Console, args.Modifier);
+    }
+
+    private void OnAppraisal(ref WGPalletAppraisalEvent args)
+    {
+        args.Cut += MarketBonus(args.Goods, args.Console, args.Modifier);
+    }
+
+    /// <summary>What a console's market rate above 1 would add to the bought flatpacks among the goods.</summary>
+    public double MarketBonus(HashSet<EntityUid> goods, EntityUid console, double modifier)
+    {
+        // Mirrors GetPalletGoods: a wildcard trade station pays ordinary goods at 1.
+        if (modifier <= 1
+            || console.IsValid() && _station.GetOwningStation(console) is { } station && HasComp<TradeCrateWildcardDestinationComponent>(station))
+            return 0;
+
+        var bonus = 0.0;
+        foreach (var uid in goods)
+        {
+            if (HasComp<FlatpackComponent>(uid)
+                && !HasComp<WGSalvagedHardwareComponent>(uid)
+                && !HasComp<IgnoreMarketModifierComponent>(uid)
+                && ResalePrice(uid) is { } price)
+                bonus += price * (modifier - 1);
+        }
+
+        return bonus;
     }
 
     /// <summary>What a bought flatpack resells for, or null for one nobody bought, which keeps its normal price.</summary>

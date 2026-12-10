@@ -1,3 +1,4 @@
+using Content.Server._WG.CargoSales;
 using Content.Server._WG.Construction;
 using Content.Server.Cargo.Systems;
 using Content.Shared._Mono.VendingMachine;
@@ -33,6 +34,17 @@ public sealed class WGFlatpackResaleTest
             var bought = server.EntMan.SpawnEntity(Flatpack, map.GridCoords);
             server.EntMan.AddComponent<VendingMachinePurchaseComponent>(bought).OriginalPurchasePrice = 750;
             Assert.That(pricing.GetPrice(bought), Is.EqualTo(600).Within(0.01), "A bought flatpack should resell for 80% of what was paid.");
+
+            // A high-market console pays 1.25x; the bought flatpack's share of that bonus is held back, the found one's isn't.
+            var goods = new HashSet<EntityUid> { found, bought };
+            var sale = new WGPalletSaleEvent(goods, map.Grid, Modifier: 1.25);
+            server.EntMan.EventBus.RaiseEvent(EventSource.Local, ref sale);
+            Assert.That(sale.Cut, Is.EqualTo(150).Within(0.01),
+                "A sale console's market bonus shouldn't lift a bought flatpack above 80% of what was paid.");
+
+            var lowSale = new WGPalletSaleEvent(goods, map.Grid, Modifier: 0.85);
+            server.EntMan.EventBus.RaiseEvent(EventSource.Local, ref lowSale);
+            Assert.That(lowSale.Cut, Is.Zero, "A low-market console shouldn't hold anything back.");
         });
 
         await pair.CleanReturnAsync();
