@@ -24,6 +24,29 @@
   - type: Tag
     tags:
     - PetWearable # corgis, puppies and foxes take it in their mask slot
+  - type: IngestionBlocker
+  - type: AddAccentClothing
+    accent: MumbleAccent
+  - type: WGChewToy
+    biteChance: 0.02
+    dropChance: 0.02
+    breakChance: 0.01
+    biteDamage:
+      types:
+        Piercing: 2
+
+- type: entity
+  id: WGActionChewToy
+  name: Chew
+  description: Chew the ball in your mouth. Squeaks, mostly.
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/TennisBall/tennis_ball.rsi
+      state: icon
+    event: !type:WGChewToyEvent
 
 - type: loadout
   id: WGContractorTennisBall

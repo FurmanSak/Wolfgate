@@ -4,6 +4,21 @@ A tennis ball (`WGTennisBall`, QOL 505) that players can throw, bounce off walls
 are the mask slot, so the ball goes on through the strip menu or by equipping it to the mask slot; it doesn't
 quick-equip. Pets with a mask slot (corgis, puppies, foxes) can wear it too.
 
+With the ball in your mouth your speech is muffled (`MumbleAccent`) and you can't eat or drink. You also get a
+**Chew** action (one-second cooldown). Each chew rolls once (`WGChewToyRollSystem`):
+
+| Outcome | Chance | What happens |
+|---|---|---|
+| Chew | 95% | A squeak or a chewing sound, heard nearby |
+| Bite tongue | 2% | The sound, plus 2 piercing damage to the head and a popup |
+| Drop | 2% | The ball falls out at your feet |
+| Break | 1% | The ball pops and is gone |
+
+The odds and the bite damage are fields on `WGChewToy` in the prototype. The sound defaults to squeak; anyone
+holding the ball can switch it between squeak and chew from the alt-click menu, and the choice stays with that
+ball. The action and the sound verb live in `Content.Shared/_WG/TennisBall/WGChewToySystem.cs`; the roll is
+server-only.
+
 It is sold in the Cuddly Critter vendor beside the beach ball and football, and Vagrants can take it as a free
 tier 1 trinket in their loadout.
 
@@ -19,6 +34,15 @@ and for the corgi, puppy and fox. Every other species, Hydrakin included, uses t
 
 ## Files
 
+### Server
+
+- [`Content.Server/_WG/TennisBall/WGChewToyRollSystem.cs`](WGChewToyRollSystem.cs)
+
+### Shared
+
+- [`Content.Shared/_WG/TennisBall/WGChewToyComponent.cs`](../../../Content.Shared/_WG/TennisBall/WGChewToyComponent.cs)
+- [`Content.Shared/_WG/TennisBall/WGChewToySystem.cs`](../../../Content.Shared/_WG/TennisBall/WGChewToySystem.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/TennisBall/WGTennisBallTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TennisBall/WGTennisBallTest.cs)
@@ -26,6 +50,10 @@ and for the corgi, puppy and fox. Every other species, Hydrakin included, uses t
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/TennisBall/tennis_ball.yml`](../../../Resources/Prototypes/_WG/TennisBall/tennis_ball.yml)
+
+### Localization
+
+- [`Resources/Locale/en-US/_WG/TennisBall/tennis_ball.ftl`](../../../Resources/Locale/en-US/_WG/TennisBall/tennis_ball.ftl)
 
 ### Textures
 
