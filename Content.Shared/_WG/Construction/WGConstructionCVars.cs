@@ -6,7 +6,9 @@ namespace Content.Shared._WG.Construction;
 [CVarDefs]
 public sealed class WGConstructionCVars
 {
-    /// <summary>Share of its machine's estimated price a flatpack sells for (#416). Zero keeps the flatpack's own price.</summary>
+    /// <summary>
+    /// Share of its purchase price a bought flatpack resells for (#416). Zero gives bought flatpacks their normal price.
+    /// </summary>
     public static readonly CVarDef<float> FlatpackResaleShare =
         CVarDef.Create("wg.flatpack.resale_share", 0.8f, CVar.SERVERONLY);
 }
