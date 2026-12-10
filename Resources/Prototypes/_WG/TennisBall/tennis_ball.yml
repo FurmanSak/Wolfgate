@@ -60,7 +60,7 @@
   description: Chew the ball in your mouth. Squeaks, mostly.
   components:
   - type: InstantAction
-    useDelay: 1
+    useDelay: 0.67 # up to 1.5 chews a second
     itemIconStyle: NoItem
     icon:
       sprite: _WG/TennisBall/tennis_ball.rsi

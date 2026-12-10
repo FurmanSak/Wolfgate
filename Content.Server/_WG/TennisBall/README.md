@@ -5,7 +5,7 @@ are the mask slot, so the ball goes on through the strip menu or by equipping it
 quick-equip. Pets with a mask slot (corgis, puppies, foxes) can wear it too.
 
 With the ball in your mouth your speech is muffled (`MumbleAccent`) and you can't eat or drink. You also get a
-**Chew** action (one-second cooldown). Each chew rolls once (`WGChewToyRollSystem`):
+**Chew** action (0.67-second cooldown, up to 1.5 chews a second). Each chew rolls once (`WGChewToyRollSystem`):
 
 | Outcome | Chance | What happens |
 |---|---|---|
