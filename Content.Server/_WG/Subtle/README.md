@@ -47,6 +47,7 @@ Entry points: `SubtleSystem.TrySendSubtle` and `TrySendAgs`, `GetTargets` and `C
 - [`Content.Server/_WG/Subtle/SubtleOocCommand.cs`](SubtleOocCommand.cs)
 - [`Content.Server/_WG/Subtle/SubtleOocSystem.cs`](SubtleOocSystem.cs)
 - [`Content.Server/_WG/Subtle/SubtleSystem.cs`](SubtleSystem.cs)
+- [`Content.Server/_WG/Subtle/SubtleSystem.Sleep.cs`](SubtleSystem.Sleep.cs)
 
 ### Shared
 
@@ -64,6 +65,7 @@ Entry points: `SubtleSystem.TrySendSubtle` and `TrySendAgs`, `GetTargets` and `C
 
 - [`Content.IntegrationTests/Tests/_WG/Subtle/SubtleEmoteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Subtle/SubtleEmoteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Subtle/SubtleOocTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Subtle/SubtleOocTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Subtle/SubtleSleepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Subtle/SubtleSleepTest.cs)
 
 ### Unit tests
 

@@ -42,6 +42,7 @@ Entry points: `WGWarmthSystem.Tick`, `WGWarmthComponent`, `EntityRadiusHeaterSys
 ### Server
 
 - [`Content.Server/_WG/Warmth/ExchangeHeatOnInteractionSystem.Clamp.cs`](ExchangeHeatOnInteractionSystem.Clamp.cs)
+- [`Content.Server/_WG/Warmth/WGBodyInsulationSystem.cs`](WGBodyInsulationSystem.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.Clothing.cs`](WGWarmthSystem.Clothing.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.cs`](WGWarmthSystem.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.Gauge.cs`](WGWarmthSystem.Gauge.cs)

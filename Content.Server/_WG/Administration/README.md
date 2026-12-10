@@ -105,6 +105,7 @@ Audio.
 - [`Content.Client/_WG/Administration/GhostShortcuts/GhostOutfitShortcutSystem.cs`](../../../Content.Client/_WG/Administration/GhostShortcuts/GhostOutfitShortcutSystem.cs)
 - [`Content.Client/_WG/Administration/GhostShortcuts/GhostPossessSystem.cs`](../../../Content.Client/_WG/Administration/GhostShortcuts/GhostPossessSystem.cs)
 - [`Content.Client/_WG/Administration/GridPower/GridPowerSystem.cs`](../../../Content.Client/_WG/Administration/GridPower/GridPowerSystem.cs)
+- [`Content.Client/_WG/Administration/RadarTeleport/RadarConsoleWindow.GhostTeleport.cs`](../../../Content.Client/_WG/Administration/RadarTeleport/RadarConsoleWindow.GhostTeleport.cs)
 - [`Content.Client/_WG/Administration/RadarTeleport/RadarTeleportSystem.cs`](../../../Content.Client/_WG/Administration/RadarTeleport/RadarTeleportSystem.cs)
 - [`Content.Client/_WG/Administration/SecondChance/SecondChanceSystem.cs`](../../../Content.Client/_WG/Administration/SecondChance/SecondChanceSystem.cs)
 - [`Content.Client/_WG/Administration/UI/AdminRadar/AdminRadarControl.cs`](../../../Content.Client/_WG/Administration/UI/AdminRadar/AdminRadarControl.cs)
@@ -170,6 +171,7 @@ Audio.
 - [`Content.Client/Shuttles/BUI/RadarConsoleBoundUserInterface.cs`](../../../Content.Client/Shuttles/BUI/RadarConsoleBoundUserInterface.cs)
   - the scanner window an admin in a ghost gets instead
   - an admin in a ghost gets the resizable, far-zooming scanner
+- [`Content.Client/Shuttles/UI/RadarConsoleWindow.xaml.cs`](../../../Content.Client/Shuttles/UI/RadarConsoleWindow.xaml.cs): a ghost's click on the scanner teleports it there
 - [`Content.Client/UserInterface/Controls/MapGridControl.xaml.cs`](../../../Content.Client/UserInterface/Controls/MapGridControl.xaml.cs): protected so the admin scanner can look up grids further out
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): follow link on admin alerts about an entity
 - [`Content.Server/Administration/Commands/FollowCommand.cs`](../../Administration/Commands/FollowCommand.cs): aghost before orbiting

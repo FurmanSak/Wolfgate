@@ -50,6 +50,7 @@ markings) stays keyed on the species.
 
 ### Server
 
+- [`Content.Server/_WG/Biotype/SurgerySystem.Synthetic.cs`](SurgerySystem.Synthetic.cs)
 - [`Content.Server/_WG/Biotype/WGBiotypeSystem.cs`](WGBiotypeSystem.cs)
 
 ### Shared
@@ -97,6 +98,7 @@ markings) stays keyed on the species.
   - a new species starts on its own biotype
   - a listed biotype drops the trait like a listed species
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs): organic or synthetic body, 0 for the species' own.
+- [`Content.Server/_Shitmed/Medical/Surgery/SurgerySystem.cs`](../../_Shitmed/Medical/Surgery/SurgerySystem.cs): a synthetic patient has nothing to scream with (#821)
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
 - [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs): converts the body before the loadout is equipped on it
 - [`Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs`](../../../Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs)

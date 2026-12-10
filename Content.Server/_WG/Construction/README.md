@@ -29,13 +29,16 @@ stacked on one wall face. `WGApcFaceSystem` finds them by the `WGApc` tag; the r
 
 - [`Content.Server/_WG/Construction/CraftRepeatSystem.cs`](CraftRepeatSystem.cs)
 - [`Content.Server/_WG/Construction/MaterialReclaimerSystem.Tools.cs`](MaterialReclaimerSystem.Tools.cs)
+- [`Content.Server/_WG/Construction/WGFlatpackPriceSystem.cs`](WGFlatpackPriceSystem.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/Construction/CraftRepeatRequestEvent.cs`](../../../Content.Shared/_WG/Construction/CraftRepeatRequestEvent.cs)
 - [`Content.Shared/_WG/Construction/RCDSystem.ApcFace.cs`](../../../Content.Shared/_WG/Construction/RCDSystem.ApcFace.cs)
+- [`Content.Shared/_WG/Construction/SharedFlatpackSystem.Contents.cs`](../../../Content.Shared/_WG/Construction/SharedFlatpackSystem.Contents.cs)
 - [`Content.Shared/_WG/Construction/WGApcFaceFree.cs`](../../../Content.Shared/_WG/Construction/WGApcFaceFree.cs)
 - [`Content.Shared/_WG/Construction/WGApcFaceSystem.cs`](../../../Content.Shared/_WG/Construction/WGApcFaceSystem.cs)
+- [`Content.Shared/_WG/Construction/WGConstructionCVars.cs`](../../../Content.Shared/_WG/Construction/WGConstructionCVars.cs)
 - [`Content.Shared/_WG/Construction/WGKitRefundComponent.cs`](../../../Content.Shared/_WG/Construction/WGKitRefundComponent.cs)
 - [`Content.Shared/_WG/Construction/WGKitRefundSystem.cs`](../../../Content.Shared/_WG/Construction/WGKitRefundSystem.cs)
 
@@ -48,6 +51,7 @@ stacked on one wall face. `WGApcFaceSystem` finds them by the `WGApc` tag; the r
 
 - [`Content.IntegrationTests/Tests/_WG/Construction/ApcFaceFreeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/ApcFaceFreeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Construction/ConstructionStartStepsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/ConstructionStartStepsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Construction/WGFlatpackResaleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/WGFlatpackResaleTest.cs)
 
 ### Prototypes
 
@@ -57,6 +61,7 @@ stacked on one wall face. `WGApcFaceSystem` finds them by the `WGApc` tag; the r
 
 - [`Resources/Locale/en-US/_WG/Construction/apc-face.ftl`](../../../Resources/Locale/en-US/_WG/Construction/apc-face.ftl)
 - [`Resources/Locale/en-US/_WG/Construction/craft-repeat.ftl`](../../../Resources/Locale/en-US/_WG/Construction/craft-repeat.ftl)
+- [`Resources/Locale/en-US/_WG/Construction/flatpack-contents.ftl`](../../../Resources/Locale/en-US/_WG/Construction/flatpack-contents.ftl)
 
 ## Non-modular edits
 
@@ -69,6 +74,7 @@ stacked on one wall face. `WGApcFaceSystem` finds them by the `WGApc` tag; the r
   - wrenching past a wall light
   - wgAnchoring skips wall lights
   - a wall light doesn't block anchoring under it
+- [`Content.Shared/Construction/SharedFlatpackSystem.cs`](../../../Content.Shared/Construction/SharedFlatpackSystem.cs): say what the flatpack builds (#350)
 - [`Content.Shared/RCD/Systems/RCDSystem.cs`](../../../Content.Shared/RCD/Systems/RCDSystem.cs)
   - checks the facing the build was started with
   - one APC per wall face
