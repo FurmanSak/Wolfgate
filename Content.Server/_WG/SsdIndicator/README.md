@@ -14,17 +14,25 @@ body that carries the component.
 ### Server
 
 - [`Content.Server/_WG/SsdIndicator/WGDiedSsdSystem.cs`](WGDiedSsdSystem.cs)
+- [`Content.Server/_WG/SsdIndicator/WGSsdSinceSystem.cs`](WGSsdSinceSystem.cs)
 
 ### Shared
 
+- [`Content.Shared/_WG/SsdIndicator/SharedMindSystem.SsdTime.cs`](../../../Content.Shared/_WG/SsdIndicator/SharedMindSystem.SsdTime.cs)
 - [`Content.Shared/_WG/SsdIndicator/WGDiedSsdComponent.cs`](../../../Content.Shared/_WG/SsdIndicator/WGDiedSsdComponent.cs)
+- [`Content.Shared/_WG/SsdIndicator/WGSsdSinceComponent.cs`](../../../Content.Shared/_WG/SsdIndicator/WGSsdSinceComponent.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/SsdIndicator/WGDiedSsdTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SsdIndicator/WGDiedSsdTest.cs)
 
+### Localization
+
+- [`Resources/Locale/en-US/_WG/SsdIndicator/ssd-time.ftl`](../../../Resources/Locale/en-US/_WG/SsdIndicator/ssd-time.ftl)
+
 ## Non-modular edits
 
 - [`Content.Client/SSDIndicator/SSDIndicatorSystem.cs`](../../../Content.Client/SSDIndicator/SSDIndicatorSystem.cs): bodies that died while SSD keep the icon
+- [`Content.Shared/Mind/SharedMindSystem.cs`](../../../Content.Shared/Mind/SharedMindSystem.cs): roughly how long a living SSD body has been away (#1321)
 
 <!-- WOLFGATE-GENERATED END -->

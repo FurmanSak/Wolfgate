@@ -32,6 +32,7 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Server._NF.Medical.SuitSensors; // Frontier modification
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared._WG.Performance; // WOLFGATE(Performance)
+using Content.Server._WG.NpcCrew; // WOLFGATE(NpcCrew)
 
 namespace Content.Server.Medical.SuitSensors;
 
@@ -128,6 +129,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
             // if (status == null)
             //     continue;
             // WOLFGATE END
+
+            // WOLFGATE(NpcCrew): only bodies a player has been in show on the crew monitor (#626)
+            if (sensor.User is not { } wgUser || !HasComp<WGPlayerBodyComponent>(wgUser))
+                continue;
 
             //Retrieve active server address if the sensor isn't connected to a server
             if (sensor.ConnectedServer == null)

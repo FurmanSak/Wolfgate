@@ -581,6 +581,8 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
 - [`Content.Server/_WG/NpcCrew/Systems/WGRadioOperatorSystem.cs`](Systems/WGRadioOperatorSystem.cs)
 - [`Content.Server/_WG/NpcCrew/WGCrewEvents.cs`](WGCrewEvents.cs)
 - [`Content.Server/_WG/NpcCrew/WGCrewSkills.cs`](WGCrewSkills.cs)
+- [`Content.Server/_WG/NpcCrew/WGPlayerBodyComponent.cs`](WGPlayerBodyComponent.cs)
+- [`Content.Server/_WG/NpcCrew/WGPlayerBodySystem.cs`](WGPlayerBodySystem.cs)
 
 ### Shared
 
@@ -686,6 +688,7 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Work.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Work.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Wreck.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Wreck.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGNpcDownedShootingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGNpcDownedShootingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGPlayerBodyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGPlayerBodyTest.cs)
 
 ### Unit tests
 
@@ -752,6 +755,8 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
   - carry the NPC controlling this burst; public so a gunner can lay part of the guns on a second target.
   - attribute crew bursts without changing the muzzle.
 - [`Content.Server/_Mono/SpaceArtillery/SpaceArtillerySystem.cs`](../../_Mono/SpaceArtillery/SpaceArtillerySystem.cs): notify crew of damaging impacts from other ships.
+- [`Content.Server/Medical/CrewMonitoring/CrewMonitoringServerSystem.cs`](../../Medical/CrewMonitoring/CrewMonitoringServerSystem.cs): the whole age, not its seconds part, which wrapped every minute and kept stale sensors (#626)
+- [`Content.Server/Medical/SuitSensors/SuitSensorSystem.cs`](../../Medical/SuitSensors/SuitSensorSystem.cs): only bodies a player has been in show on the crew monitor (#626)
 - [`Content.Server/NPC/Pathfinding/PathfindingSystem.Common.cs`](../../NPC/Pathfinding/PathfindingSystem.Common.cs)
   - access-aware NPCs may plan through readers and check permission at the door.
   - a loose crate costs a shove, so crew go round it when they can.
