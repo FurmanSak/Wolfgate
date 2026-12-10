@@ -10,7 +10,7 @@ public sealed class InternetSoundLinkWindow : DefaultWindow
     public InternetSoundLinkWindow(string title, string url)
     {
         Title = Loc.GetString("wg-internet-sound-link-title");
-        var host = Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : url;
+        var host = InternetSoundLinkSystem.HttpsHost(url) ?? url;
 
         var column = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 8 };
         column.AddChild(new Label { Text = title, ClipText = true });

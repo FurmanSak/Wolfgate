@@ -35,12 +35,42 @@ public sealed class InternetSoundLinkSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// The host of an https link, or null for anything else. Parsed by hand because the client sandbox forbids
+    /// <c>UriKind</c>.
+    /// </summary>
+    public static string? HttpsHost(string url)
+    {
+        const string scheme = "https://";
+        if (!url.StartsWith(scheme, StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        foreach (var c in url)
+        {
+            if (char.IsWhiteSpace(c) || char.IsControl(c))
+                return null;
+        }
+
+        var authority = url.Substring(scheme.Length);
+        var end = authority.IndexOfAny(new[] { '/', '?', '#' });
+        if (end >= 0)
+            authority = authority.Substring(0, end);
+
+        var at = authority.LastIndexOf('@');
+        if (at >= 0)
+            authority = authority.Substring(at + 1);
+
+        var colon = authority.IndexOf(':');
+        var host = colon < 0 ? authority : authority.Substring(0, colon);
+        return host.Length == 0 ? null : host;
+    }
+
     private void OnLink(InternetSoundLinkEvent ev)
     {
-        if (!Uri.TryCreate(ev.Url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+        if (HttpsHost(ev.Url) == null)
             return;
 
-        var first = _links.TryAdd(ev.Id, (ev.Title, uri.AbsoluteUri));
+        var first = _links.TryAdd(ev.Id, (ev.Title, ev.Url));
         if (!first)
             return;
 
