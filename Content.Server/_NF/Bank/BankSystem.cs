@@ -249,6 +249,7 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
         _prefsManager.SetProfile(session.UserId, index, newProfile);
+        WgLedger(session.UserId.UserId, index, -leftoverAmount, balance); // WOLFGATE(BankLedger): the bank share of a withdrawal
         newBalance = balance;
         // Update any active admin UI with new balance
         RaiseLocalEvent(new BalanceChangedEvent(session, newBalance.Value));
@@ -284,6 +285,7 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
         _prefsManager.SetProfile(session.UserId, index, newProfile);
+        WgLedger(session.UserId.UserId, index, amount, newBalance.Value); // WOLFGATE(BankLedger)
         _prefsManager.ResendPreferences(session.UserId); // WOLFGATE(Feedback): the in-round creator shows the deposit; withdrawals are too frequent to push
         // Update any active admin UI with new balance
         RaiseLocalEvent(new BalanceChangedEvent(session, newBalance.Value));
@@ -336,6 +338,7 @@ public sealed partial class BankSystem : SharedBankSystem
             await _db.SaveCharacterSlotAsync(userId, newProfile, index);
         }
 
+        WgLedger(userId.UserId, index, -amount, balance); // WOLFGATE(BankLedger)
         _log.Info($"Offline player {userId} withdrew {amount}");
         return true;
     }
@@ -378,6 +381,7 @@ public sealed partial class BankSystem : SharedBankSystem
             await _db.SaveCharacterSlotAsync(userId, newProfile, index);
         }
 
+        WgLedger(userId.UserId, index, amount, newBalance); // WOLFGATE(BankLedger)
         _log.Info($"Offline player {userId} deposited {amount}");
         return true;
     }

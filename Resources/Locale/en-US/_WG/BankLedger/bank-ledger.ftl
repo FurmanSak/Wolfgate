@@ -1,0 +1,16 @@
+wg-bank-ledger-title = Bank ledger
+wg-bank-ledger-personal = Personal
+wg-bank-ledger-company = Company
+wg-bank-ledger-loading = Loading...
+wg-bank-ledger-empty = Nothing yet.
+wg-bank-ledger-kind-note = { $kind }: { $note }
+wg-bank-ledger-kind-deposit = Deposit
+wg-bank-ledger-kind-withdrawal = Withdrawal
+wg-bank-ledger-kind-shippurchase = Ship purchase
+wg-bank-ledger-kind-shipsale = Ship sale
+wg-bank-ledger-kind-crewpayment = Crew ship payment
+wg-bank-ledger-kind-loadout = Loadout
+wg-bank-ledger-kind-cyberware = Cyberware
+wg-bank-ledger-kind-savings = Savings
+wg-bank-ledger-kind-payroll = Company payroll
+wg-bank-ledger-kind-salary = Salary
