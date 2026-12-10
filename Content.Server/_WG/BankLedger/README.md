@@ -9,8 +9,8 @@ Each character's bank history, opened by tapping the balance on the PDA (#1347).
 
 `WGBankLedgerSystem` records every deposit and withdrawal through one marked hook in each of the bank's four paths
 (online and offline, deposit and withdrawal). Changes are queued and written in one batch every 10 s, and at round end
-and shutdown, so the game thread never waits on the database. Each character keeps its newest 200 rows; the PDA shows 25,
-served from memory once loaded.
+and shutdown, so the game thread never waits on the database. Each character keeps only its newest 25 rows, the ones the
+PDA shows, served from memory once loaded.
 
 Callers that know what a change was for open a `Reason` scope around their bank call:
 
