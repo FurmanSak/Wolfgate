@@ -26,8 +26,8 @@ public sealed class WGBankLedgerSystem : EntitySystem
     /// <summary>Rows the PDA shows.</summary>
     public const int Shown = 25;
 
-    /// <summary>Rows each character keeps in the database, the ones the PDA shows; older ones are deleted as new ones are written.</summary>
-    public const int Kept = Shown;
+    /// <summary>Rows each character keeps in the database; older ones are deleted as new ones are written.</summary>
+    public const int Kept = 200;
 
     private static readonly TimeSpan FlushInterval = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RequestCooldown = TimeSpan.FromSeconds(1);
