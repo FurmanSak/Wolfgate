@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using Content.Server._WG.TennisBall;
 using Content.Server.Nutrition.EntitySystems;
 using Content.Server.Speech.Components;
@@ -7,6 +8,8 @@ using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Inventory;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.IntegrationTests.Tests._WG.TennisBall;
 
@@ -37,6 +40,42 @@ public sealed class WGTennisBallTest
 
             Assert.That(inventory.TryEquip(wearer, ball, "mask", silent: true), $"{mob} should hold a tennis ball in its mouth.");
             Assert.That(inventory.TryGetSlotEntity(wearer, "mask", out var held) && held == ball);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Rolled into a wall, the ball comes back fast, as a tennis ball does, where an ordinary item barely rebounds.</summary>
+    [Test]
+    public async Task BouncesOffWallsLikeATennisBall()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        const float speed = 6f;
+
+        EntityUid ball = default, item = default;
+        await server.WaitPost(() =>
+        {
+            var physics = server.System<SharedPhysicsSystem>();
+            var origin = map.MapCoords;
+            // Two lanes far apart, each with its own wall 1.5 tiles ahead.
+            ball = server.EntMan.SpawnEntity(Ball, origin.Offset(new Vector2(0f, 10f)));
+            server.EntMan.SpawnEntity("WallSolid", origin.Offset(new Vector2(1.5f, 10f)));
+            item = server.EntMan.SpawnEntity("Football", origin.Offset(new Vector2(0f, 20f)));
+            server.EntMan.SpawnEntity("WallSolid", origin.Offset(new Vector2(1.5f, 20f)));
+            physics.SetLinearVelocity(ball, new Vector2(speed, 0f));
+            physics.SetLinearVelocity(item, new Vector2(speed, 0f));
+        });
+
+        await server.WaitRunTicks(30);
+
+        await server.WaitAssertion(() =>
+        {
+            var ballBack = -server.EntMan.GetComponent<PhysicsComponent>(ball).LinearVelocity.X;
+            var itemBack = -server.EntMan.GetComponent<PhysicsComponent>(item).LinearVelocity.X;
+            Assert.That(ballBack, Is.GreaterThan(speed * 0.5f), $"The ball should come back off the wall fast; it came back at {ballBack:0.00}.");
+            Assert.That(ballBack, Is.GreaterThan(itemBack * 2f), $"The ball ({ballBack:0.00}) should rebound far harder than an ordinary item ({itemBack:0.00}).");
         });
 
         await pair.CleanReturnAsync();
