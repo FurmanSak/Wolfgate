@@ -37,6 +37,7 @@ pipe then failed to anchor and the machine unanchored itself.
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/Power/flatpacks.yml`](../../../Resources/Prototypes/_WG/Power/flatpacks.yml)
 - [`Resources/Prototypes/_WG/Power/guidebook.yml`](../../../Resources/Prototypes/_WG/Power/guidebook.yml)
 
 ### Localization
@@ -51,6 +52,7 @@ pipe then failed to anchor and the machine unanchored itself.
 
 - [`Content.Server/_FarHorizons/Power/Generation/FissionGenerator/NuclearReactorSystem.cs`](../../_FarHorizons/Power/Generation/FissionGenerator/NuclearReactorSystem.cs): pipes spawn on the reactor's grid, so a ship over the ground doesn't anchor them to it
 - [`Content.Server/_FarHorizons/Power/Generation/FissionGenerator/TurbineSystem.cs`](../../_FarHorizons/Power/Generation/FissionGenerator/TurbineSystem.cs): pipes spawn on the turbine's grid, so a ship over the ground doesn't anchor them to it
+- [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml`](../../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml): the LAPC substation is sold ready to unpack (#1640)
 - [`Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml)
   - capacitors scale the LAPC's output, and its instant headroom matches its rated supply
   - the LAPC's own page comes first

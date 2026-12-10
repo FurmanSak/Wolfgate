@@ -254,6 +254,7 @@ still well over the roughly 260 in materials it costs to print.
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/TradeGoods/component_bag.yml`](../../../Resources/Prototypes/_WG/TradeGoods/component_bag.yml)
 - [`Resources/Prototypes/_WG/TradeGoods/economy.yml`](../../../Resources/Prototypes/_WG/TradeGoods/economy.yml)
 - [`Resources/Prototypes/_WG/TradeGoods/entities.yml`](../../../Resources/Prototypes/_WG/TradeGoods/entities.yml)
 - [`Resources/Prototypes/_WG/TradeGoods/market.yml`](../../../Resources/Prototypes/_WG/TradeGoods/market.yml)
@@ -332,9 +333,14 @@ still well over the roughly 260 in materials it costs to print.
   - was 600; crates cost real material
   - was 50; crates cost real material
   - was 800; crates cost real material
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/engivend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/engivend.yml): the component bag is sold beside the construction bag (#33)
 - [`Resources/Prototypes/_NF/Entities/Stations/base.yml`](../../../Resources/Prototypes/_NF/Entities/Stations/base.yml): trade crates are materials to lathes, not console stock
 - [`Resources/Prototypes/_NF/Entities/Structures/Specific/TradingCrates/crates.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Specific/TradingCrates/crates.yml): the pallet price follows the selling station's demand
+- [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): offered beside the construction bag (#33)
 - [`Resources/Prototypes/_NF/PointsOfInterest/depots.yml`](../../../Resources/Prototypes/_NF/PointsOfInterest/depots.yml): was StandardFrontierOutpost; pallets price materials by station stock
 - [`Resources/Prototypes/_NF/Recipes/Lathes/chemistry.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/chemistry.yml): medipens use medical stock from medical crates
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/engineering_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/engineering_techfab.yml): printed beside the construction bag (#33)
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/salvage_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/salvage_techfab.yml): printed beside the construction bag (#33)
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/engivend.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/engivend.yml): the component bag is sold beside the construction bag (#33)
 
 <!-- WOLFGATE-GENERATED END -->

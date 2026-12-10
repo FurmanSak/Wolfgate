@@ -89,6 +89,7 @@ or gun accuracy changes removed before the upstream PR was merged.
 - [`Resources/Locale/en-US/_Starlight/Avali/stasis.ftl`](../../../Resources/Locale/en-US/_Starlight/Avali/stasis.ftl): stasis is a short hold now, not an open-ended heal
 - [`Resources/migration.yml`](../../../Resources/migration.yml): WG prefix on the Avali brain and bio-synthetic limbs
 - [`Resources/Prototypes/_DV/Body/Prototypes/avali.yml`](../../../Resources/Prototypes/_DV/Body/Prototypes/avali.yml): Avali brain sprite
+- [`Resources/Prototypes/_Moffstation/Entities/Mobs/Species/resomi.yml`](../../../Resources/Prototypes/_Moffstation/Entities/Mobs/Species/resomi.yml): Resomi preen and shed feathers like Avali (#1407)
 - [`Resources/Prototypes/_NF/Body/Organs/avali.yml`](../../../Resources/Prototypes/_NF/Body/Organs/avali.yml)
   - listed in the spawn menu
   - Starlight organ sprites

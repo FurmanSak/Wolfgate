@@ -77,6 +77,7 @@ albums when they next load. Each photo's hash and author are in the `WGPhoto` ad
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Photography/cameras.yml`](../../../Resources/Prototypes/_WG/Photography/cameras.yml)
+- [`Resources/Prototypes/_WG/Photography/cargo.yml`](../../../Resources/Prototypes/_WG/Photography/cargo.yml)
 - [`Resources/Prototypes/_WG/Photography/frames.yml`](../../../Resources/Prototypes/_WG/Photography/frames.yml)
 - [`Resources/Prototypes/_WG/Photography/misc.yml`](../../../Resources/Prototypes/_WG/Photography/misc.yml)
 - [`Resources/Prototypes/_WG/Photography/photos.yml`](../../../Resources/Prototypes/_WG/Photography/photos.yml)
