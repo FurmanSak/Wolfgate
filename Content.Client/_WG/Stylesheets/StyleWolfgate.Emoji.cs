@@ -14,7 +14,7 @@ public sealed partial class StyleWolfgate
     private StyleRule[] EmojiRules()
     {
         var font = WGEmojiFontSystem.Stack(_resCache, 12);
-        return new[]
+        return new StyleRule[]
         {
             Element<LineEdit>().Class(StyleClassEmojiInput)
                 .Prop("font", font),
