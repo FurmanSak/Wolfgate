@@ -60,4 +60,44 @@ public sealed class WGBankLedgerTest
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>An offline change records after its database save; it keeps the label open when it started.</summary>
+    [Test]
+    public async Task OfflineChangeKeepsItsLabel()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var bank = server.System<BankSystem>();
+        var ledger = server.System<WGBankLedgerSystem>();
+        var prefs = server.ResolveDependency<IServerPreferencesManager>();
+        var db = server.ResolveDependency<IServerDbManager>();
+        var session = pair.Player!;
+        var slot = 0;
+        Task<bool> deposit = Task.FromResult(false);
+
+        await server.WaitPost(() =>
+        {
+            var preferences = prefs.GetPreferences(session.UserId);
+            slot = preferences.SelectedCharacterIndex;
+            var profile = (HumanoidCharacterProfile) preferences.SelectedCharacter;
+            using (ledger.Reason(WGBankLedgerKind.Admin))
+                deposit = bank.TryBankDepositOffline(session.UserId, preferences, profile, 300);
+        });
+        Assert.That(await deposit, "The offline deposit should go through.");
+
+        Task flush = Task.CompletedTask;
+        await server.WaitPost(() => flush = ledger.FlushAsync());
+        await flush;
+
+        var rows = await db.GetBankLedgerAsync(session.UserId.UserId, slot, WGBankLedgerSystem.Shown);
+        Assert.That(rows, Is.Not.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That((WGBankLedgerKind) rows[0].Kind, Is.EqualTo(WGBankLedgerKind.Admin),
+                "The label should survive the save the offline deposit awaits.");
+            Assert.That(rows[0].Amount, Is.EqualTo(300));
+        });
+
+        await pair.CleanReturnAsync();
+    }
 }

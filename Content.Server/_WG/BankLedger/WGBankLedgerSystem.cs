@@ -73,15 +73,23 @@ public sealed class WGBankLedgerSystem : EntitySystem
         return new ReasonScope(this);
     }
 
-    /// <summary>Queues a change to the bank account of the character in a player's slot.</summary>
-    public void Record(Guid user, int slot, long amount, long balanceAfter)
+    /// <summary>The label open now, kept by a change that is recorded only after an await.</summary>
+    public (WGBankLedgerKind Kind, string Note)? CurrentReason()
+    {
+        return _reasons.TryPeek(out var reason) ? reason : null;
+    }
+
+    /// <summary>
+    /// Queues a change to the bank account of the character in a player's slot, under the given label, else the one
+    /// open now, else a plain deposit or withdrawal.
+    /// </summary>
+    public void Record(Guid user, int slot, long amount, long balanceAfter, (WGBankLedgerKind Kind, string Note)? label = null)
     {
         if (amount == 0)
             return;
 
-        var (kind, note) = _reasons.TryPeek(out var reason)
-            ? reason
-            : (amount > 0 ? WGBankLedgerKind.Deposit : WGBankLedgerKind.Withdrawal, string.Empty);
+        var (kind, note) = label ?? CurrentReason()
+            ?? (amount > 0 ? WGBankLedgerKind.Deposit : WGBankLedgerKind.Withdrawal, string.Empty);
         var write = new WGBankLedgerWrite(user, slot, DateTime.UtcNow, kind, amount, balanceAfter, note);
         _queue.Add(write);
 

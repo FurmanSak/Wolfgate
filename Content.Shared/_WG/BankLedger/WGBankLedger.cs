@@ -17,6 +17,16 @@ public enum WGBankLedgerKind : byte
     Savings,
     Payroll,
     Salary,
+    Company,
+    Cash,
+    Purchase,
+    Sale,
+    Refund,
+    Contract,
+    Reward,
+    Fine,
+    Payment,
+    Admin,
 }
 
 /// <summary>One movement of credits in or out of a character's bank account.</summary>
