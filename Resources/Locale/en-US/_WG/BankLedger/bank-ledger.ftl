@@ -51,3 +51,36 @@ wg-bank-ledger-note-hold-up = Hold-up
 wg-bank-ledger-note-scratch-ticket = Scratch ticket
 wg-bank-ledger-note-bounty = Bounty
 wg-bank-ledger-note-contract-owed = Owed contract pay
+
+# Staff ledger (Player Panel)
+wg-bank-ledger-admin-button = Bank ledger
+wg-bank-ledger-admin-button-tooltip = Open this player's bank ledger and their company's full ledger.
+wg-bank-ledger-admin-title = Bank ledger: { $player }
+wg-bank-ledger-admin-character = { $name } (slot { $slot })
+wg-bank-ledger-admin-summary = { $player }: balance { $balance }, { $rows } rows
+wg-bank-ledger-admin-company = { $name } [{ $tag }]: balance { $balance }, { $members } members
+wg-bank-ledger-admin-owner = { $name } (owner)
+wg-bank-ledger-admin-member = { $name } ({ $rank })
+
+# Staff alert for fast income
+wg-economy-alert = { $character } ({ $player }) took in { $total } credits within { $minutes } min: { $labels }
+wg-economy-alert-label = { $kind } { $amount }
+
+cmd-bankledger-desc = Shows a player's bank ledger and their company.
+cmd-bankledger-help = Usage: bankledger <player name or user id> [count] [slot]
+cmd-bankledger-unknown = No player found matching { $player }.
+cmd-bankledger-no-characters = { $player } has no saved characters.
+cmd-bankledger-header = { $player }, { $character } (slot { $slot }): balance { $balance }
+cmd-bankledger-row = { $time } { $kind } { $amount } -> { $balance } { $note }
+cmd-bankledger-company = Company: { $name } [{ $tag }], balance { $balance }. Use companyledger for its rows.
+
+cmd-economyreport-desc = Shows this round's economy: money in and out by label, top gainers and losers, companies and alerts.
+cmd-economyreport-help = Usage: economyreport
+cmd-economyreport-header = Round { $round }, { $minutes } min, { $characters } characters: { $in } in, { $out } out, net { $net }
+cmd-economyreport-kind = { $kind }: { $in } in, { $out } out, { $count } changes
+cmd-economyreport-gainers = Top gainers:
+cmd-economyreport-losers = Top losers:
+cmd-economyreport-character = { $character } ({ $player }): net { $net }, balance { $balance }
+cmd-economyreport-companies = Companies:
+cmd-economyreport-company = { $name }: net { $net }, balance { $balance }
+cmd-economyreport-alerts = Fast-income alerts this round: { $count }

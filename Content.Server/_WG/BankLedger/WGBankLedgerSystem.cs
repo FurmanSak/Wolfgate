@@ -17,11 +17,12 @@ namespace Content.Server._WG.BankLedger;
 /// newest rows. Callers that know what a change was for open a <see cref="Reason"/> around it; anything else is a plain
 /// deposit or withdrawal. The PDA asks for the newest rows, served from memory once loaded.
 /// </summary>
-public sealed class WGBankLedgerSystem : EntitySystem
+public sealed partial class WGBankLedgerSystem : EntitySystem
 {
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private WGCompanySystem _companies = default!;
+    [Dependency] private WGEconomyDumpSystem _dump = default!;
 
     /// <summary>Rows the PDA shows.</summary>
     public const int Shown = 25;
@@ -42,6 +43,7 @@ public sealed class WGBankLedgerSystem : EntitySystem
     {
         base.Initialize();
         SubscribeNetworkEvent<WGBankLedgerRequestEvent>(OnRequest);
+        SubscribeNetworkEvent<WGBankLedgerAdminRequestEvent>(OnAdminRequest);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
         {
             Flush();
@@ -92,6 +94,7 @@ public sealed class WGBankLedgerSystem : EntitySystem
             ?? (amount > 0 ? WGBankLedgerKind.Deposit : WGBankLedgerKind.Withdrawal, string.Empty);
         var write = new WGBankLedgerWrite(user, slot, DateTime.UtcNow, kind, amount, balanceAfter, note);
         _queue.Add(write);
+        _dump.Personal(write);
 
         if (_recent.TryGetValue((user, slot), out var recent))
         {
