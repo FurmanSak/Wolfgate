@@ -106,6 +106,7 @@ speech, radio, emotes, LOOC, dead chat and OOC, while older symbols such as ♥ 
 - [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatGroupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatGroupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatReopenTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatReopenTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/NanoChat/WGEmojiFontTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/WGEmojiFontTest.cs)
 
 ### Unit tests
 

@@ -59,7 +59,22 @@ public sealed class WGEmojiFontSystem : EntitySystem
     /// <summary>The default UI text font with the emoji font behind it, for controls that show emoji.</summary>
     public static Font Stack(int size)
     {
-        var cache = IoCManager.Resolve<IResourceCache>();
-        return cache.GetFont(new[] { "/Fonts/NotoSans/NotoSans-Regular.ttf", EmojiFont }, size);
+        return Stack(IoCManager.Resolve<IResourceCache>(), size);
+    }
+
+    /// <summary>
+    /// The stylesheet's base text stack (Latin, Chinese and symbols) with the emoji font last, so a control keeps its
+    /// usual look and only emoji fall through.
+    /// </summary>
+    public static Font Stack(IResourceCache cache, int size)
+    {
+        return cache.GetFont(new[]
+        {
+            "/Fonts/NotoSans/NotoSans-Regular.ttf",
+            "/Fonts/NotoSans/NotoSansSC-Regular.ttf",
+            "/Fonts/NotoSans/NotoSansSymbols-Regular.ttf",
+            "/Fonts/NotoSans/NotoSansSymbols2-Regular.ttf",
+            EmojiFont,
+        }, size);
     }
 }
