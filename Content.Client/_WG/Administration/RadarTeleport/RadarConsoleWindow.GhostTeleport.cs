@@ -26,7 +26,7 @@ public sealed partial class RadarConsoleWindow
                 return;
 
             _wgGhostTeleportArmed = false;
-            teleport.RequestGhostTeleport(coords);
+            teleport.RequestGhostTeleport(RadarScreen.WgConsoleEntity, coords);
         };
     }
 }

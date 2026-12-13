@@ -28,7 +28,7 @@ namespace Content.IntegrationTests.Tests._WG.Administration;
 /// <summary>
 /// The admin mass scanner: an admin ghost gets the resizable, far-zooming window, can see past IFF, is told where
 /// the players are and can jump to one, and with the toggle on is moved to the clicked spot. Other ghosts get only the
-/// click-to-teleport, on their own map.
+/// click-to-teleport, with their scanner open, within its range and once a second.
 /// </summary>
 [TestOf(typeof(RadarTeleportSystem))]
 public sealed class RadarTeleportTest : InteractionTest
@@ -89,6 +89,8 @@ public sealed class RadarTeleportTest : InteractionTest
         var window = await OpenScanner<RadarConsoleWindow>(ghost);
         Assert.That(FindControl(window, Toggle), Is.Null, "A ghost who isn't an admin shouldn't get the toggle.");
 
+        // The player's last test may have left its cooldown running.
+        await WaitCooldown();
         var start = await Position(ghost);
         await ClickControl(GetControlFromField<ShuttleNavControl>("RadarScreen", window));
         await RunTicks(5);
@@ -99,14 +101,16 @@ public sealed class RadarTeleportTest : InteractionTest
             Assert.That((clicked.Position - start.Position).Length(), Is.GreaterThan(0.5f), "A click should teleport the ghost.");
         });
 
-        await SendRequest(clicked);
+        await WaitCooldown();
+        await SendRequest(ghost, clicked);
         var moved = await Position(ghost);
         Assert.That((moved.Position - clicked.Offset(new Vector2(10f, 10f)).Position).Length(), Is.LessThan(0.01f),
             "A request on the ghost's own map should move it.");
 
+        await WaitCooldown();
         var other = MapId.Nullspace;
         await Server.WaitPost(() => SEntMan.System<SharedMapSystem>().CreateMap(out other));
-        await SendRequest(new MapCoordinates(moved.Position, other));
+        await SendRequest(ghost, new MapCoordinates(moved.Position, other));
         Assert.That(await Position(ghost), Is.EqualTo(moved), "A ghost who isn't an admin shouldn't reach another map.");
         await Server.WaitPost(() => SEntMan.System<SharedMapSystem>().DeleteMap(other));
 
@@ -117,8 +121,46 @@ public sealed class RadarTeleportTest : InteractionTest
         Assert.That(ServerSession.AttachedEntity, Is.EqualTo(body), "The player should be back in the body.");
 
         start = await Position(body);
-        await SendRequest(start);
+        await SendRequest(body, start);
         Assert.That(await Position(body), Is.EqualTo(start), "A request from an admin in a body should be ignored.");
+    }
+
+    /// <summary>
+    /// A ghost who isn't an admin is moved only while it has the named console's scanner open, to a spot within that
+    /// console's range, and at most once a second.
+    /// </summary>
+    [Test]
+    public async Task GhostTeleportNeedsOpenScannerRangeAndCooldown()
+    {
+        await SetAdmin(false);
+        var ghost = await BecomeGhost(Ghost);
+        await WaitCooldown();
+
+        var start = await Position(ghost);
+        await SendRequest(ghost, start);
+        Assert.That(await Position(ghost), Is.EqualTo(start), "A request without the scanner open should be ignored.");
+
+        await OpenScanner<RadarConsoleWindow>(ghost);
+        await SendRequest(ghost, start);
+        var moved = await Position(ghost);
+        Assert.That((moved.Position - start.Offset(new Vector2(10f, 10f)).Position).Length(), Is.LessThan(0.01f),
+            "A request with the scanner open and in range should move the ghost.");
+
+        await SendRequest(ghost, moved);
+        Assert.That(await Position(ghost), Is.EqualTo(moved), "A second request within the cooldown should be ignored.");
+
+        await WaitCooldown();
+        var range = 0f;
+        await Server.WaitPost(() => range = SEntMan.GetComponent<RadarConsoleComponent>(ghost).MaxRange);
+        await SendRequest(ghost, moved.Offset(new Vector2(range, 0f)));
+        Assert.That(await Position(ghost), Is.EqualTo(moved), "A request past the scanner's range should be ignored.");
+
+        await SendRequest(MapData.Grid.Owner, moved);
+        Assert.That(await Position(ghost), Is.EqualTo(moved), "A request naming something that isn't a radar console should be ignored.");
+
+        await SendRequest(ghost, moved);
+        Assert.That(((await Position(ghost)).Position - moved.Offset(new Vector2(10f, 10f)).Position).Length(),
+            Is.LessThan(0.01f), "Once the cooldown is over a request in range should move the ghost again.");
     }
 
     /// <summary>
@@ -293,13 +335,22 @@ public sealed class RadarTeleportTest : InteractionTest
     }
 
     /// <summary>
-    /// Sends a teleport request by hand for a spot 10 m away.
+    /// Sends a teleport request by hand, naming the console, for a spot 10 m away.
     /// </summary>
-    private async Task SendRequest(MapCoordinates from)
+    private async Task SendRequest(EntityUid console, MapCoordinates from)
     {
-        await Client.WaitPost(() =>
-            CEntMan.EntityNetManager!.SendSystemNetworkMessage(new RadarTeleportRequestEvent(from.Offset(new Vector2(10f, 10f)))));
+        var net = SEntMan.GetNetEntity(console);
+        await Client.WaitPost(() => CEntMan.EntityNetManager!.SendSystemNetworkMessage(
+            new RadarTeleportRequestEvent(net, from.Offset(new Vector2(10f, 10f)))));
         await RunTicks(5);
+    }
+
+    /// <summary>
+    /// Waits out a non-admin ghost's teleport cooldown.
+    /// </summary>
+    private async Task WaitCooldown()
+    {
+        await RunSeconds((float) RadarTeleportSystem.GhostCooldown.TotalSeconds + 0.2f);
     }
 
     private new async Task<MapCoordinates> Position(EntityUid uid)

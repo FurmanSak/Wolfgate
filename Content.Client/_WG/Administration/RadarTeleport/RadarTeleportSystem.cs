@@ -9,7 +9,7 @@ namespace Content.Client._WG.Administration.RadarTeleport;
 
 /// <summary>
 /// Lets a ghost teleport to a spot clicked on the mass scanner: an admin from the admin scanner while its toggle is
-/// on, any other ghost from the plain scanner, within the map it is on (#1518).
+/// on, any other ghost from the plain scanner, within its range (#1518).
 /// </summary>
 public sealed partial class RadarTeleportSystem : EntitySystem
 {
@@ -39,22 +39,22 @@ public sealed partial class RadarTeleportSystem : EntitySystem
     /// <summary>
     /// Asks the server to move the local ghost to the clicked admin scanner coordinates.
     /// </summary>
-    public void RequestTeleport(EntityCoordinates coordinates)
+    public void RequestTeleport(EntityUid? console, EntityCoordinates coordinates)
     {
         if (!Enabled || !CanTeleport())
             return;
 
-        Send(coordinates);
+        Send(console, coordinates);
     }
 
-    /// <summary>Asks the server to move the local ghost to a spot clicked on the plain scanner.</summary>
-    public void RequestGhostTeleport(EntityCoordinates coordinates)
+    /// <summary>Asks the server to move the local ghost to a spot clicked on the plain scanner of the console.</summary>
+    public void RequestGhostTeleport(EntityUid? console, EntityCoordinates coordinates)
     {
         if (IsGhost())
-            Send(coordinates);
+            Send(console, coordinates);
     }
 
-    private void Send(EntityCoordinates coordinates)
+    private void Send(EntityUid? console, EntityCoordinates coordinates)
     {
         if (!coordinates.IsValid(EntityManager))
             return;
@@ -63,6 +63,6 @@ public sealed partial class RadarTeleportSystem : EntitySystem
         if (target.MapId == MapId.Nullspace)
             return;
 
-        RaiseNetworkEvent(new RadarTeleportRequestEvent(target));
+        RaiseNetworkEvent(new RadarTeleportRequestEvent(GetNetEntity(console) ?? NetEntity.Invalid, target));
     }
 }
