@@ -39,9 +39,7 @@ public sealed class WGFlatpackResaleSystem : EntitySystem
         // The share is what it resells for; an undiscounted price (repairs, value caps) is the flatpack's own.
         if (args.Handled
             || _pricing.WgIgnoringBargains
-            || !HasComp<FlatpackComponent>(ent)
-            || HasComp<WGSalvagedHardwareComponent>(ent)
-            || ResalePrice(ent) is not { } price)
+            || PaidShare(ent) is not { } price)
             return;
 
         args.Price = price;
@@ -69,14 +67,24 @@ public sealed class WGFlatpackResaleSystem : EntitySystem
         var bonus = 0.0;
         foreach (var uid in goods)
         {
-            if (HasComp<FlatpackComponent>(uid)
-                && !HasComp<WGSalvagedHardwareComponent>(uid)
-                && !HasComp<IgnoreMarketModifierComponent>(uid)
-                && ResalePrice(uid) is { } price)
+            if (!HasComp<IgnoreMarketModifierComponent>(uid)
+                && PaidShare(uid) is { } price)
                 bonus += price * (modifier - 1);
         }
 
         return bonus;
+    }
+
+    /// <summary>
+    /// What this system prices a flatpack at, or null for one it leaves alone. The share comes from what was paid, so a
+    /// bargain the flatpack was bought at is already counted and PricingSystem doesn't take it off again.
+    /// </summary>
+    public double? PaidShare(EntityUid uid)
+    {
+        if (!HasComp<FlatpackComponent>(uid) || HasComp<WGSalvagedHardwareComponent>(uid))
+            return null;
+
+        return ResalePrice(uid);
     }
 
     /// <summary>What a bought flatpack resells for, or null for one nobody bought, which keeps its normal price.</summary>
