@@ -1,16 +1,20 @@
 using Content.Server.Temperature.Components;
-using Content.Shared.Medical.Cryogenics;
-using Content.Shared.Mobs.Components;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Temperature;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Warmth;
 
 /// <summary>
-/// Applies a body's own <see cref="TemperatureProtectionComponent"/>, such as vulpkanin fur, which upstream only reads
-/// from worn clothing (#1114). Skipped inside a cryo pod so fur doesn't slow cryo treatment.
+/// Vulpkanin and canine fur slows their cooling; upstream applied <see cref="TemperatureProtectionComponent"/> only
+/// from worn clothing (#1114). Heating and other mobs are untouched.
 /// </summary>
 public sealed class WGBodyInsulationSystem : EntitySystem
 {
+    private static readonly ProtoId<SpeciesPrototype> Vulpkanin = "Vulpkanin";
+    private static readonly ProtoId<SpeciesPrototype> Canine = "WGCanine";
+
     public override void Initialize()
     {
         base.Initialize();
@@ -19,21 +23,11 @@ public sealed class WGBodyInsulationSystem : EntitySystem
 
     private void OnModifyTemperature(Entity<TemperatureProtectionComponent> ent, ref ModifyChangedTemperatureEvent args)
     {
-        // Clothing lying about keeps its protection for whoever wears it, not for itself.
-        if (!HasComp<MobStateComponent>(ent))
+        if (args.TemperatureDelta >= 0f ||
+            !TryComp(ent, out HumanoidAppearanceComponent? humanoid) ||
+            humanoid.Species != Vulpkanin && humanoid.Species != Canine)
             return;
 
-        // The pod's own gas is the cure, so it reaches the patient unhindered.
-        if (HasComp<InsideCryoPodComponent>(ent))
-            return;
-
-        var coefficient = args.TemperatureDelta < 0
-            ? ent.Comp.CoolingCoefficient
-            : ent.Comp.HeatingCoefficient;
-
-        var ev = new GetTemperatureProtectionEvent(coefficient);
-        RaiseLocalEvent(ent, ref ev);
-
-        args.TemperatureDelta *= ev.Coefficient;
+        args.TemperatureDelta *= ent.Comp.CoolingCoefficient;
     }
 }
