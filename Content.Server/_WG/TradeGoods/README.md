@@ -298,6 +298,7 @@ bag is, at the same price (#33, #962).
   - one buyer takes only so many luxury crates
   - trade vendors charge the station's live price
   - the crate counts against its buyer's luxury cap
+- [`Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs`](../../../Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs): a blacklisted item ended the scan
 - [`Resources/Locale/en-US/paper/paper-misc.ftl`](../../../Resources/Locale/en-US/paper/paper-misc.ftl)
   - the alt depot manifest lists the chemical supplies it makes medical supplies from
   - the CC manifest lists the merged Caelestinus chute table

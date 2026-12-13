@@ -477,6 +477,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Server/_Goobstation/PairedExtendable/PairedExtendableSystem.cs`](../../_Goobstation/PairedExtendable/PairedExtendableSystem.cs)
   - adds the part the extendable comes out of
   - a custom body's limb uses its own hand
+  - a busy hand is refused before the spawn, as a lit lighter heats the tile on spawning
 - [`Content.Server/_Goobstation/PairedExtendable/Systems/MantisBladesSystem.cs`](../../_Goobstation/PairedExtendable/Systems/MantisBladesSystem.cs): the blade comes out of its own arm's hand
 - [`Content.Server/_Goobstation/Sandevistan/SandevistanSystem.cs`](../../_Goobstation/Sandevistan/SandevistanSystem.cs)
   - blood cost
