@@ -8,6 +8,7 @@ using Content.Client.UserInterface.Controls;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._WG.Administration.Systems;
 using Content.Server.Administration.Managers;
+using Content.Server.Power.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._WG.Administration.AdminRadar;
 using Content.Shared._WG.Administration.RadarTeleport;
@@ -161,6 +162,33 @@ public sealed class RadarTeleportTest : InteractionTest
         await SendRequest(ghost, moved);
         Assert.That(((await Position(ghost)).Position - moved.Offset(new Vector2(10f, 10f)).Position).Length(),
             Is.LessThan(0.01f), "Once the cooldown is over a request in range should move the ghost again.");
+    }
+
+    /// <summary>
+    /// Only a ghost's plain scanner takes clicks for teleporting; a living player's leaves them free for its planet
+    /// signals and radar menu.
+    /// </summary>
+    [Test]
+    public async Task OnlyGhostScannerTakesClicks()
+    {
+        await SetAdmin(false);
+        await SpawnTarget("ComputerRadar");
+        var ui = SEntMan.System<SharedUserInterfaceSystem>();
+        await Server.WaitPost(() =>
+        {
+            SEntMan.GetComponent<ApcPowerReceiverComponent>(STarget!.Value).NeedsPower = false;
+            ui.OpenUi(STarget.Value, RadarConsoleUiKey.Key, SPlayer);
+        });
+        await RunTicks(10);
+        var living = GetControlFromField<ShuttleNavControl>("RadarScreen", GetWindow<RadarConsoleWindow>());
+        Assert.That(living.OnRadarClick, Is.Null, "A living player's scanner shouldn't have a click handler.");
+
+        await Server.WaitPost(() => ui.CloseUi(STarget!.Value, RadarConsoleUiKey.Key, SPlayer));
+        await RunTicks(5);
+        var ghost = await BecomeGhost(Ghost);
+        var window = await OpenScanner<RadarConsoleWindow>(ghost);
+        Assert.That(GetControlFromField<ShuttleNavControl>("RadarScreen", window).OnRadarClick, Is.Not.Null,
+            "A ghost's scanner should take clicks for teleporting.");
     }
 
     /// <summary>
