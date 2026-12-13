@@ -625,6 +625,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WarningShotLayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WarningShotLayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGBodyToolTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGBodyToolTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewBartenderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewBartenderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewLifeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewLifeTest.cs)
@@ -700,6 +701,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 ### Unit tests
 
 - [`Content.Tests/_WG/NpcCrew/WGTurbineTrimTest.cs`](../../../Content.Tests/_WG/NpcCrew/WGTurbineTrimTest.cs)
+- [`Content.Tests/_WG/NpcCrew/WGWarningShotTest.cs`](../../../Content.Tests/_WG/NpcCrew/WGWarningShotTest.cs)
 
 ### Prototypes
 
