@@ -81,6 +81,7 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 - [`Content.IntegrationTests/Tests/_WG/Biotype/BiotypeGatesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Biotype/BiotypeGatesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Biotype/BiotypeProfileTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Biotype/BiotypeProfileTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Biotype/BiotypeStationSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Biotype/BiotypeStationSpawnTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Biotype/SyntheticSurgeryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Biotype/SyntheticSurgeryTest.cs)
 
 ### Prototypes
 
