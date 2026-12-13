@@ -208,11 +208,13 @@
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
-  - type: TemperatureProtection
-    heatingCoefficient: 0.001
-    coolingCoefficient: 0.05
-  - type: FireProtection
-    reduction: 1
+  # WOLFGATE(Warmth) START: body insulation would make monoliths heat-immune; keep them as before
+  # - type: TemperatureProtection
+  #   heatingCoefficient: 0.001
+  #   coolingCoefficient: 0.05
+  # - type: FireProtection
+  #   reduction: 1
+  # WOLFGATE END
   - type: SolutionContainerManager
   - type: InjectableSolution
     solution: chemicals

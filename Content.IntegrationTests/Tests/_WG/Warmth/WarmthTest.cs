@@ -16,6 +16,7 @@ using Content.Shared.Atmos;
 using Content.Shared.Damage;
 using Content.Shared.Inventory;
 using Content.Shared.Maps;
+using Content.Shared.Medical.Cryogenics;
 using Content.Shared.Movement.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -321,6 +322,36 @@ public sealed class WarmthTest : WolfmedGameTest
             ev = new Content.Shared.Temperature.ModifyChangedTemperatureEvent(-100f);
             SEntMan.EventBus.RaiseLocalEvent(open, ev);
             Assert.That(wetLoss, Is.GreaterThan(-ev.TemperatureDelta * 1.3f), "Wet clothes insulated as well as dry ones.");
+        });
+    }
+
+    /// <summary>
+    /// Vulpkanin fur halves the heat the cold takes, but not inside a cryo pod, where the pod's cold gas is the
+    /// treatment and has to reach the body.
+    /// </summary>
+    [Test]
+    public async Task FurInsulatesExceptInACryoPod()
+    {
+        var map = await Outdoors(WinterNight, null);
+        EntityUid vulpkanin = default;
+        await Server.WaitPost(() =>
+            vulpkanin = SEntMan.SpawnEntity("MobVulpkanin", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+
+        await Server.WaitAssertion(() =>
+        {
+            var ev = new Content.Shared.Temperature.ModifyChangedTemperatureEvent(-100f);
+            SEntMan.EventBus.RaiseLocalEvent(vulpkanin, ev);
+            var furred = -ev.TemperatureDelta;
+
+            SEntMan.AddComponent<InsideCryoPodComponent>(vulpkanin);
+            ev = new Content.Shared.Temperature.ModifyChangedTemperatureEvent(-100f);
+            SEntMan.EventBus.RaiseLocalEvent(vulpkanin, ev);
+            var inPod = -ev.TemperatureDelta;
+            SEntMan.RemoveComponent<InsideCryoPodComponent>(vulpkanin);
+
+            _notes.Add($"vulpkanin heat loss per 100 J: furred {furred:F1}, in a cryo pod {inPod:F1}");
+            Assert.That(inPod, Is.GreaterThan(0f), "Nothing reached the body in the cryo pod.");
+            Assert.That(furred / inPod, Is.EqualTo(0.5f).Within(0.01f), "Fur did not halve the cold outside the cryo pod.");
         });
     }
 }

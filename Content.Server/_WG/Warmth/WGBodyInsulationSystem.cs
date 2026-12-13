@@ -1,4 +1,5 @@
 using Content.Server.Temperature.Components;
+using Content.Shared.Medical.Cryogenics;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Temperature;
 
@@ -6,7 +7,7 @@ namespace Content.Server._WG.Warmth;
 
 /// <summary>
 /// Applies a body's own <see cref="TemperatureProtectionComponent"/>, such as vulpkanin fur, which upstream only reads
-/// from worn clothing (#1114).
+/// from worn clothing (#1114). Skipped inside a cryo pod so fur doesn't slow cryo treatment.
 /// </summary>
 public sealed class WGBodyInsulationSystem : EntitySystem
 {
@@ -20,6 +21,10 @@ public sealed class WGBodyInsulationSystem : EntitySystem
     {
         // Clothing lying about keeps its protection for whoever wears it, not for itself.
         if (!HasComp<MobStateComponent>(ent))
+            return;
+
+        // The pod's own gas is the cure, so it reaches the patient unhindered.
+        if (HasComp<InsideCryoPodComponent>(ent))
             return;
 
         var coefficient = args.TemperatureDelta < 0
