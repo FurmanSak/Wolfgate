@@ -8,6 +8,9 @@ public sealed partial class PricingSystem
     /// <summary>Set while pricing as if nothing had been bought at a bargain.</summary>
     private bool _wgIgnoreBargains;
 
+    /// <summary>Whether a price is being worked out as if nothing had been bought at a bargain or a resale share.</summary>
+    public bool WgIgnoringBargains => _wgIgnoreBargains;
+
     /// <summary>An entity's own price less the bargain it was bought at, never below zero.</summary>
     private double WgBargainPrice(EntityUid uid, double price)
     {

@@ -21,6 +21,7 @@ public sealed class WGFlatpackResaleSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private StationSystem _station = default!;
+    [Dependency] private PricingSystem _pricing = default!;
 
     public override void Initialize()
     {
@@ -35,7 +36,9 @@ public sealed class WGFlatpackResaleSystem : EntitySystem
 
     private void OnPrice(Entity<VendingMachinePurchaseComponent> ent, ref PriceCalculationEvent args)
     {
+        // The share is what it resells for; an undiscounted price (repairs, value caps) is the flatpack's own.
         if (args.Handled
+            || _pricing.WgIgnoringBargains
             || !HasComp<FlatpackComponent>(ent)
             || HasComp<WGSalvagedHardwareComponent>(ent)
             || ResalePrice(ent) is not { } price)
