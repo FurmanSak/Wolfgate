@@ -26,22 +26,32 @@ public sealed class CprSoundLoopTest
         var map = await pair.CreateTestMap();
         var loc = server.ResolveDependency<ILocalizationManager>();
 
+        EntityUid patient = default, rescuer = default;
+        CPRTrainingComponent training = default!;
+
         await server.WaitAssertion(() =>
         {
             var coords = new MapCoordinates(0, 0, map.MapId);
-            var patient = entMan.SpawnEntity("MobHuman", coords);
-            var rescuer = entMan.SpawnEntity("MobHuman", coords);
+            patient = entMan.Spawn("MobHuman", coords);
+            rescuer = entMan.Spawn("MobHuman", coords);
             entMan.System<MobStateSystem>().ChangeMobState(patient, MobState.Critical);
-            var training = entMan.GetComponent<CPRTrainingComponent>(rescuer);
+            training = entMan.GetComponent<CPRTrainingComponent>(rescuer);
 
             Press(entMan, loc, rescuer, patient);
-            Assert.That(entMan.HasComponent<ActiveDoAfterComponent>(rescuer), "The rescuer never started CPR.");
+            Assert.That(InCpr(entMan, rescuer), "The rescuer never started CPR.");
             Assert.That(entMan.EntityExists(training.CPRPlayingStream), "Starting CPR played no sound.");
 
             Press(entMan, loc, rescuer, patient);
+        });
+
+        // A stopped sound is deleted at the end of the tick, not at once.
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
             Assert.Multiple(() =>
             {
-                Assert.That(entMan.HasComponent<ActiveDoAfterComponent>(rescuer), Is.False, "The second press did not stop CPR.");
+                Assert.That(InCpr(entMan, rescuer), Is.False, "The second press did not stop CPR.");
                 Assert.That(training.CPRPlayingStream, Is.Null, "Stopped CPR still holds a sound.");
                 Assert.That(LoopsOn(entMan, rescuer), Is.Zero, "Stopped CPR left its sound looping.");
             });
@@ -51,6 +61,13 @@ public sealed class CprSoundLoopTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Whether a do-after is still running; a cancelled one lingers in the list for a while.</summary>
+    private static bool InCpr(IEntityManager entMan, EntityUid rescuer)
+    {
+        return entMan.TryGetComponent<DoAfterComponent>(rescuer, out var comp)
+            && comp.DoAfters.Values.Any(d => !d.Cancelled && !d.Completed);
     }
 
     private static int LoopsOn(IEntityManager entMan, EntityUid rescuer)
