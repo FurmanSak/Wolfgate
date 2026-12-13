@@ -1,3 +1,8 @@
+ent-WGTennisBall = tennis ball
+    .desc = A fuzzy yellow-green ball that bounces off everything. Fits neatly in a mouth, for those with the jaws for it.
+ent-WGActionChewToy = Chew
+    .desc = Chew the ball in your mouth. Squeaks, mostly.
+
 wg-chew-toy-sound-squeak = squeak
 wg-chew-toy-sound-chew = chew
 wg-chew-toy-sound-verb = Chew sound: { $sound }
