@@ -3,6 +3,7 @@ using Content.Shared.ActionBlocker;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Puppet;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._WG.Subtle;
@@ -39,6 +40,35 @@ public sealed class SubtleSleepTest
 
             entMan.System<MobStateSystem>().ChangeMobState(mob, MobState.Critical);
             Assert.That(subtle.CanSubtle(mob), Is.False, "A body in crit shouldn't be able to Subtle.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Sleep lifts only its own emote block: a sleeping body that something else also gags can't Subtle.</summary>
+    [Test]
+    public async Task SubtleAsleepKeepsOtherEmoteBlocks()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var mob = EntityUid.Invalid;
+
+        await server.WaitPost(() =>
+        {
+            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(entMan.System<SleepingSystem>().TrySleeping(mob), Is.True, "The mob didn't fall asleep.");
+        });
+        await pair.RunTicksSync(2);
+
+        await server.WaitAssertion(() =>
+        {
+            var subtle = entMan.System<SubtleSystem>();
+            Assert.That(subtle.CanSubtle(mob), Is.True, "A sleeping body should be able to Subtle.");
+
+            entMan.EnsureComponent<VentriloquistPuppetComponent>(mob);
+            Assert.That(subtle.CanSubtle(mob), Is.False, "A sleeping puppet shouldn't be able to Subtle.");
         });
 
         await pair.CleanReturnAsync();
