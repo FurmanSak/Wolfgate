@@ -12,6 +12,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -43,6 +44,9 @@ public sealed class WGLobbyManifestSystem : EntitySystem
 
     private void OnRequest(WGLobbyManifestRequestEvent ev, EntitySessionEventArgs args)
     {
+        if (!Answers(args.SenderSession))
+            return;
+
         var user = args.SenderSession.UserId;
         if (_nextRequest.TryGetValue(user, out var next) && _timing.RealTime < next)
             return;
@@ -52,6 +56,12 @@ public sealed class WGLobbyManifestSystem : EntitySystem
         RaiseNetworkEvent(new WGLobbyManifestEvent(started ? Entries() : new List<WGLobbyManifestEntry>(), started),
             args.SenderSession.Channel);
     }
+
+    /// <summary>
+    /// Whether a player may see the manifest: only from the lobby, so nobody in the round, alive or a ghost, can ask for it
+    /// with a modified client. A player in the round is always attached to a body or a ghost.
+    /// </summary>
+    public bool Answers(ICommonSession session) => session.AttachedEntity == null;
 
     /// <summary>The manifest: one entry per player-owned character body, disconnected players included.</summary>
     public List<WGLobbyManifestEntry> Entries()

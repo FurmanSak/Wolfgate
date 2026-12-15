@@ -37,6 +37,9 @@ public sealed class WGLobbyManifestTest
 
         await server.WaitAssertion(() =>
         {
+            Assert.That(entMan.System<WGLobbyManifestSystem>().Answers(session), Is.False,
+                "A player in the round shouldn't be answered, even with a modified client.");
+
             var entries = entMan.System<WGLobbyManifestSystem>().Entries();
             var names = entries.Select(e => e.Name).ToList();
             Assert.That(names, Does.Contain("Manifest Player"), "A player's character should be listed.");
@@ -58,9 +61,17 @@ public sealed class WGLobbyManifestTest
         });
         await pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
-            Assert.That(entMan.System<WGLobbyManifestSystem>().Entries().Select(e => e.Name), Does.Not.Contain("Manifest Ghost")));
+        {
+            Assert.That(entMan.System<WGLobbyManifestSystem>().Entries().Select(e => e.Name), Does.Not.Contain("Manifest Ghost"));
+            Assert.That(entMan.System<WGLobbyManifestSystem>().Answers(session), Is.False, "A ghost shouldn't be answered.");
+        });
 
-        await server.WaitPost(() => minds.WipeMind(session.ContentData()?.Mind));
+        // Out of the round, as in the lobby, the player is answered.
+        await server.WaitAssertion(() =>
+        {
+            minds.WipeMind(session.ContentData()?.Mind);
+            Assert.That(entMan.System<WGLobbyManifestSystem>().Answers(session), Is.True, "A player in the lobby should be answered.");
+        });
         await pair.CleanReturnAsync();
     }
 }

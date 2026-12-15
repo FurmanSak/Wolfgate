@@ -10,7 +10,8 @@ shows an empty state.
 
 The client's `WGLobbyManifestSystem` opens `WGLobbyManifestWindow` and asks for a fresh list every five seconds while it
 is open; the window redraws when a custom rank icon arrives from `WGCompanyClientSystem`. The server's
-`WGLobbyManifestSystem` answers, at most once every two seconds per player, from every mind a player owns: the job icon
+`WGLobbyManifestSystem` answers only players in the lobby (not attached to a body or a ghost, so a modified client can't
+ask from inside the round), at most once every two seconds per player, from every mind a player owns: the job icon
 from the mind's job, the company rank from the ID card's `WGCompanyRankIconComponent`, and the faction colour from the
 family's root company, else the character's own.
 
