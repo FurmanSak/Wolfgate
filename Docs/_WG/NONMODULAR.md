@@ -688,9 +688,11 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/computers_tabletop.yml`](../../Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/computers_tabletop.yml)
   - the access refactor took the payroll console from Fireteam Leaders
   - Medical Dispatch staff are Colonial since Monolith#4807
+- [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/suit_storage_wall.yml`](../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/suit_storage_wall.yml): Update wall-mounted suit storage sprites, name, description and sounds.
 - [`Resources/Prototypes/_NF/Events/events.yml`](../../Resources/Prototypes/_NF/Events/events.yml)
   - gas leak event disabled
   - vent clog event disabled
+- [`Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml`](../../Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml): First scrap ship!
 - [`Resources/Prototypes/_NF/Guidebook/rules.yml`](../../Resources/Prototypes/_NF/Guidebook/rules.yml): Frontier ruleset is unused, only MonolithRuleset is shown in-game and on Symphony
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml)
   - Adds custom armor vest and armored labcoat for vagrants
@@ -914,6 +916,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - `Resources/Textures/_NF/Clothing/OuterClothing/Hardsuits/*.rsi/meta.json`: A removed species' equipped states dropped from the RSI.
 - [`Resources/Textures/_NF/Effects/mobspawn.rsi/`](../../Resources/Textures/_NF/Effects/mobspawn.rsi/): Licence corrected to CC-BY-NC-SA-3.0, as the sprite is taken from Goonstation, whose assets are BY-NC-SA.
 - [`Resources/Textures/_NF/Structures/Machines/scrap_processor.rsi/`](../../Resources/Textures/_NF/Structures/Machines/scrap_processor.rsi/): Licence corrected to CC-BY-NC-SA-3.0, as the sprite is taken from Goonstation, whose assets are BY-NC-SA.
+- [`Resources/Textures/_NF/Structures/Storage/suit_storage_wall.rsi/`](../../Resources/Textures/_NF/Structures/Storage/suit_storage_wall.rsi/): wallmount locker resprites
 - `Resources/Textures/Clothing/Head/Hardsuits/**/meta.json`: A removed species' equipped states dropped from the RSI.
 - [`Resources/Textures/Clothing/Head/Welding/welding.rsi/meta.json`](../../Resources/Textures/Clothing/Head/Welding/welding.rsi/meta.json): A removed species' equipped states dropped from the RSI.
 - `Resources/Textures/Clothing/Mask/*.rsi/meta.json`: A removed species' equipped states dropped from the RSI.
