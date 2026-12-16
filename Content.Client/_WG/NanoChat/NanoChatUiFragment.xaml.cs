@@ -108,7 +108,7 @@ public sealed partial class NanoChatUiFragment : BoxContainer
             OnMessageSent?.Invoke(NanoChatUiMessageType.ToggleMute, null, null, null);
         };
 
-        // Emoji picker (#982): emoji go only into ColoTalk; game chat strips them.
+        // Emoji picker (#982): emoji go into ColoTalk, LOOC and OOC; other game chat strips them.
         EmojiButton.Text = WGEmojiPicker.ButtonGlyph;
         EmojiButton.Label.FontOverride = WGEmojiFontSystem.Stack(14);
         MessageInput.AddStyleClass(StyleWolfgate.StyleClassEmojiInput);

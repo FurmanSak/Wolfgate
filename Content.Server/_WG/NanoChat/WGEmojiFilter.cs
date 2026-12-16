@@ -3,8 +3,8 @@ using System.Text;
 namespace Content.Server._WG.NanoChat;
 
 /// <summary>
-/// Strips emoji from game chat (#982): they belong to ColoTalk only. Pictographs (U+1F000 to U+1FAFF) go, with the
-/// joiners, variation selectors, keycaps and tags that build them; older symbols such as ♥ and ★ stay.
+/// Strips emoji from game chat (#982): they belong to ColoTalk, LOOC and OOC. Pictographs (U+1F000 to U+1FAFF) go,
+/// with the joiners, variation selectors, keycaps and tags that build them; older symbols such as ♥ and ★ stay.
 /// </summary>
 public static class WGEmojiFilter
 {

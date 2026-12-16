@@ -8,7 +8,7 @@ namespace Content.Client._WG.NanoChat;
 
 /// <summary>
 /// Gives every font picked by a markup font tag the emoji font as a fallback (#982), so ColoTalk messages, and any
-/// copied into game chat, show their emoji instead of boxes. Game chat itself strips emoji on the server.
+/// copied into game chat, show their emoji instead of boxes. Game chat other than LOOC and OOC strips emoji on the server.
 /// </summary>
 public sealed class WGEmojiFontSystem : EntitySystem
 {

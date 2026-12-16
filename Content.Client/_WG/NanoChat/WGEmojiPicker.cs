@@ -2,10 +2,10 @@ using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client._WG.NanoChat;
 
-/// <summary>A small grid of emoji that ColoTalk's input takes (#982).</summary>
+/// <summary>A small grid of emoji that ColoTalk's input and the chat input (for LOOC and OOC) take (#982).</summary>
 public sealed class WGEmojiPicker : Popup
 {
-    /// <summary>The emoji on offer. All are pictographs, which game chat strips.</summary>
+    /// <summary>The emoji on offer. All are pictographs, which game chat other than LOOC and OOC strips.</summary>
     public static readonly string[] Emoji =
     {
         "😀", "😂", "😊", "😍", "😎", "😉", "😢", "😭",
