@@ -284,16 +284,33 @@ public sealed partial class WGContractSystem
     }
 
     /// <summary>
-    /// Whether an entity is a flatpack of the same machine as a wanted flatpack. A flatpacker makes a base flatpack set
+    /// Whether an entity is a flatpack that fills a line for a wanted flatpack. A flatpacker makes a base flatpack set
     /// to the machine, not the machine's own flatpack prototype. Salvaged hardware unpacks damaged, so it doesn't count.
     /// </summary>
     private bool SameFlatpack(EntProtoId wanted, EntityUid uid)
     {
         return TryComp<FlatpackComponent>(uid, out var pack) && pack.Entity is { } machine
                && !HasComp<WGSalvagedHardwareComponent>(uid)
-               && _proto.TryIndex(wanted, out var wantedProto)
-               && wantedProto.TryGetComponent<FlatpackComponent>(out var wantedPack, _factory)
-               && wantedPack.Entity == machine;
+               && FlatpackFits(wanted, machine);
+    }
+
+    /// <summary>
+    /// Whether a flatpack of a machine fills a line for a wanted flatpack: the same machine, or a variant of it worth
+    /// no less, such as a faction's thruster. A small thruster is a variant too, but cheaper, so it doesn't count.
+    /// </summary>
+    public bool FlatpackFits(EntProtoId wanted, EntProtoId machine)
+    {
+        if (!_proto.TryIndex(wanted, out var wantedProto)
+            || !wantedProto.TryGetComponent<FlatpackComponent>(out var wantedPack, _factory)
+            || wantedPack.Entity is not { } target)
+            return false;
+
+        if (machine == target)
+            return true;
+
+        return _proto.TryIndex(machine, out var machineProto) && _proto.TryIndex(target, out var targetProto)
+               && _proto.EnumerateParents<EntityPrototype>(machine).Any(parent => parent.ID == target)
+               && _pricing.GetEstimatedPrice(machineProto) >= _pricing.GetEstimatedPrice(targetProto);
     }
 
     /// <summary>Rounds that fire a <c>WGNonLethalAmmo</c> projectile: practice, rubber and beanbag.</summary>
