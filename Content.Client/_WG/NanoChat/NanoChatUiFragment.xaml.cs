@@ -121,7 +121,7 @@ public sealed partial class NanoChatUiFragment : BoxContainer
                 MessageInput.GrabKeyboardFocus();
             };
             UserInterfaceManager.ModalRoot.AddChild(picker);
-            picker.Open(UIBox2.FromDimensions(EmojiButton.GlobalPosition + new System.Numerics.Vector2(0, -WGEmojiPicker.Height), new System.Numerics.Vector2(WGEmojiPicker.Width, WGEmojiPicker.Height)));
+            picker.Open(UIBox2.FromDimensions(EmojiButton.GlobalPosition + new System.Numerics.Vector2(0, -WGEmojiPicker.PickerHeight), new System.Numerics.Vector2(WGEmojiPicker.PickerWidth, WGEmojiPicker.PickerHeight)));
         };
 
         MessageInput.OnTextChanged += args =>

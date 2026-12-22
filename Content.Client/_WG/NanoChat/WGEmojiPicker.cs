@@ -16,8 +16,8 @@ public sealed class WGEmojiPicker : Popup
     /// <summary>What the button that opens the picker shows.</summary>
     public const string ButtonGlyph = "🙂";
 
-    public const float Width = 8 * 34;
-    public const float Height = 3 * 34 + 8;
+    public const float PickerWidth = 8 * 34;
+    public const float PickerHeight = 3 * 34 + 8;
 
     /// <summary>Raised with the emoji picked; the picker closes itself.</summary>
     public event Action<string>? OnPicked;

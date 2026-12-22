@@ -48,7 +48,9 @@ public sealed partial class WGEmojiFontSystem : EntitySystem
             if (!_prototype.TryIndex(id, out var font))
                 return null;
 
+#pragma warning disable CS0618 // A font tag names a font prototype, and its path is the only way to that font.
             primary = new VectorFont(_cache.GetResource<FontResource>(font.Path), size);
+#pragma warning restore CS0618
         }
 
         var stacked = new StackedFont(new[] { primary, _cache.GetFont(EmojiFont, size) });

@@ -283,7 +283,7 @@ public partial class ChatInputBox
         };
 
         UserInterfaceManager.ModalRoot.AddChild(picker);
-        var size = new Vector2(WGEmojiPicker.Width, WGEmojiPicker.Height);
+        var size = new Vector2(WGEmojiPicker.PickerWidth, WGEmojiPicker.PickerHeight);
         var corner = WgEmojiButton.GlobalPosition;
         picker.Open(UIBox2.FromDimensions(corner - new Vector2(0, size.Y), size),
             altPos: corner + new Vector2(0, WgEmojiButton.Size.Y));
