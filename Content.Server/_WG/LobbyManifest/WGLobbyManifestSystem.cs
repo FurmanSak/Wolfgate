@@ -1,3 +1,4 @@
+using Content.Server.CrewManifest;
 using Content.Server.GameTicking;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.Companies;
@@ -9,6 +10,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Network;
@@ -20,10 +22,12 @@ namespace Content.Server._WG.LobbyManifest;
 
 /// <summary>
 /// Answers the lobby's crew manifest (#1432): every character a player has in the round, by name, role and faction.
-/// NPCs, ghosts and admin observers are left out, and so is where anyone is or what they are doing.
+/// NPCs, ghosts and admin observers are left out, and so is where anyone is or what they are doing. As on the game's own
+/// crew manifest, a character is whoever their ID card says, so a disguise holds.
 /// </summary>
-public sealed class WGLobbyManifestSystem : EntitySystem
+public sealed partial class WGLobbyManifestSystem : EntitySystem
 {
+    [Dependency] private CrewManifestSystem _crewManifest = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
@@ -35,11 +39,30 @@ public sealed class WGLobbyManifestSystem : EntitySystem
 
     private readonly Dictionary<NetUserId, TimeSpan> _nextRequest = new();
 
+    /// <summary>How long one list serves everyone who asks.</summary>
+    private static readonly TimeSpan ListLifetime = TimeSpan.FromSeconds(2);
+
+    /// <summary>Companies whose members are listed as Vagrants, by their ID card alone.</summary>
+    private static readonly HashSet<string> CovertCompanies = new(StringComparer.Ordinal)
+    {
+        "Underground",
+        "WGUnderground",
+    };
+
+    private static readonly ProtoId<JobIconPrototype> UnknownIcon = "JobIconUnknown";
+
+    private List<WGLobbyManifestEntry>? _list;
+    private TimeSpan _listExpires;
+
     public override void Initialize()
     {
         base.Initialize();
         SubscribeNetworkEvent<WGLobbyManifestRequestEvent>(OnRequest);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _nextRequest.Clear());
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+        {
+            _nextRequest.Clear();
+            _list = null;
+        });
     }
 
     private void OnRequest(WGLobbyManifestRequestEvent ev, EntitySessionEventArgs args)
@@ -53,15 +76,28 @@ public sealed class WGLobbyManifestSystem : EntitySystem
 
         _nextRequest[user] = _timing.RealTime + RequestCooldown;
         var started = _ticker.RunLevel != GameRunLevel.PreRoundLobby;
-        RaiseNetworkEvent(new WGLobbyManifestEvent(started ? Entries() : new List<WGLobbyManifestEntry>(), started),
+        RaiseNetworkEvent(new WGLobbyManifestEvent(started ? CurrentList() : new List<WGLobbyManifestEntry>(), started),
             args.SenderSession.Channel);
     }
 
     /// <summary>
     /// Whether a player may see the manifest: only from the lobby, so nobody in the round, alive or a ghost, can ask for it
-    /// with a modified client. A player in the round is always attached to a body or a ghost.
+    /// with a modified client. A player reconnecting to the round has no body while their data loads, so their game status
+    /// counts too.
     /// </summary>
-    public bool Answers(ICommonSession session) => session.AttachedEntity == null;
+    public bool Answers(ICommonSession session) => session.AttachedEntity == null && !_ticker.UserHasJoinedGame(session);
+
+    /// <summary>The list as of the last couple of seconds.</summary>
+    private List<WGLobbyManifestEntry> CurrentList()
+    {
+        if (_list == null || _timing.RealTime >= _listExpires)
+        {
+            _list = Entries();
+            _listExpires = _timing.RealTime + ListLifetime;
+        }
+
+        return _list;
+    }
 
     /// <summary>The manifest: one entry per player-owned character body, disconnected players included.</summary>
     public List<WGLobbyManifestEntry> Entries()
@@ -76,47 +112,52 @@ public sealed class WGLobbyManifestSystem : EntitySystem
                 || HasComp<GhostComponent>(body))
                 continue;
 
-            var role = Loc.GetString("wg-lobby-manifest-unknown-role");
-            var rank = int.MinValue;
-            ProtoId<JobIconPrototype>? icon = null;
-            if (_jobs.MindTryGetJob(mindId, out var job))
-            {
-                role = job.LocalizedName;
-                rank = job.RealDisplayWeight;
-                icon = job.Icon;
-            }
+            var company = CompOrNull<CompanyComponent>(body)?.CompanyName.Id;
+            var covert = company != null && CovertCompanies.Contains(company);
 
+            JobPrototype? job = null;
+            if (!covert)
+                _jobs.MindTryGetJob(mindId, out job);
+
+            var name = Name(body);
+            string? title = null;
+            ProtoId<JobIconPrototype>? cardIcon = null;
             var companyRank = 0;
             if (_idCard.TryFindIdCard(body, out var card))
             {
-                if (!string.IsNullOrWhiteSpace(card.Comp.LocalizedJobTitle))
-                    role = card.Comp.LocalizedJobTitle;
+                if (!string.IsNullOrWhiteSpace(card.Comp.FullName))
+                    name = card.Comp.FullName;
+                title = card.Comp.LocalizedJobTitle;
+                if (card.Comp.JobIcon != UnknownIcon)
+                    cardIcon = card.Comp.JobIcon;
+                if (_prototype.TryIndex(_crewManifest.GetJobFromID(card.Comp), out var shown))
+                    job = shown;
                 if (TryComp<WGCompanyRankIconComponent>(card, out var rankIcon))
                     companyRank = rankIcon.RankId;
             }
 
-            var (faction, color) = Faction(body);
-            entries.Add(new WGLobbyManifestEntry(Name(body), role, faction, rank, icon, companyRank, color));
+            var role = !string.IsNullOrWhiteSpace(title) ? title
+                : job?.LocalizedName ?? Loc.GetString("wg-lobby-manifest-unknown-role");
+            var (faction, color) = Faction(covert ? null : company);
+            entries.Add(new WGLobbyManifestEntry(name, role, faction, job?.RealDisplayWeight ?? int.MinValue,
+                cardIcon ?? job?.Icon, companyRank, color));
         }
 
         return entries;
     }
 
     /// <summary>
-    /// The body's faction name and colour, or the Vagrant label and no colour. The colour is the family's root company's
-    /// when it is one (TSF, PDV), else the body's own company's, as in the ghost warp menu.
+    /// A company's faction name and colour, or the Vagrant label and no colour. The colour is the family's root company's
+    /// when it is one (TSF, PDV), else the company's own, as in the ghost warp menu.
     /// </summary>
-    private (string Name, Color? Color) Faction(EntityUid body)
+    private (string Name, Color? Color) Faction(string? company)
     {
-        if (!TryComp<CompanyComponent>(body, out var company))
-            return (Loc.GetString("wg-lobby-manifest-vagrant"), null);
-
-        var faction = WGCompanyFamily.Of(company.CompanyName.Id);
-        if (faction.Length == 0)
+        var faction = WGCompanyFamily.Of(company);
+        if (company == null || faction.Length == 0)
             return (Loc.GetString("wg-lobby-manifest-vagrant"), null);
 
         var source = _prototype.TryIndex<CompanyPrototype>(faction, out var root) ? root
-            : _prototype.TryIndex(company.CompanyName, out var own) ? own
+            : _prototype.TryIndex<CompanyPrototype>(company, out var own) ? own
             : null;
         return (WGFactionLockPolicy.DisplayName(faction, _prototype), source?.Color);
     }
