@@ -83,9 +83,14 @@ public sealed partial class WGLobbyManifestSystem : EntitySystem
     /// <summary>
     /// Whether a player may see the manifest: only from the lobby, so nobody in the round, alive or a ghost, can ask for it
     /// with a modified client. A player reconnecting to the round has no body while their data loads, so their game status
-    /// counts too.
+    /// counts too, which is kept while they are gone. One the round has no status for isn't in the lobby yet.
     /// </summary>
-    public bool Answers(ICommonSession session) => session.AttachedEntity == null && !_ticker.UserHasJoinedGame(session);
+    public bool Answers(ICommonSession session)
+    {
+        return session.AttachedEntity == null
+            && _ticker.PlayerGameStatuses.TryGetValue(session.UserId, out var status)
+            && status != PlayerGameStatus.JoinedGame;
+    }
 
     /// <summary>The list as of the last couple of seconds.</summary>
     private List<WGLobbyManifestEntry> CurrentList()
