@@ -112,7 +112,8 @@ ship's repair snapshot, so the ship repair tool and drydock repairs rebuild dura
 
 A refit buys the next tier any unit falls short of, for every unit of the line, and is recorded once its job finishes.
 If the cranes skipped something, the ship owns the highest tier every unit reaches. Clicking a mark lamp on the console picks a higher tier instead: the cost line and the key follow
-the pick, and the job takes every unit straight to it, paying each tier's step on the way. The console state lists each
+the pick, and the job takes every unit straight to it, paying each tier's step on the way. A pick is dropped when another
+ship takes the berth. The console state lists each
 buyable tier's price, bill and parts (`WGDrydockUpgradeEntry.Steps`), and the upgrade message and a booking carry the
 tier, 0 meaning the next. A repair then brings each owned line back to tier, rebuilt machines included: units the ship paid
 for cost `refitRepairShare` (20%) of their tiers, and units past that coverage, such as machines added later, pay in
@@ -390,6 +391,7 @@ keeps each ship's quote for 10 s while its damage stays the same. With no Anvilh
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockUpgradeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockUpgradeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/RecordFitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/RecordFitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/ShipbreakerWarrantTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/ShipbreakerWarrantTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockConsoleWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockConsoleWindowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockTerminalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockTerminalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/WGSalvagedFlatpackPriceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/WGSalvagedFlatpackPriceTest.cs)
 

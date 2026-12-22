@@ -113,6 +113,9 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     /// <summary>The tier picked on each refit line, by refit id, with the tier the ship owned when it was picked.</summary>
     private readonly Dictionary<string, (int Owned, int Tier)> _refitTiers = new();
 
+    /// <summary>The ship the refit tiers were picked for.</summary>
+    private NetEntity? _refitShip;
+
     public WGDrydockConsoleWindow()
     {
         RobustXamlLoader.Load(this);
@@ -545,6 +548,12 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     /// </summary>
     private void UpdateRefits(WGDrydockConsoleState state, bool blocked)
     {
+        if (state.Ship != _refitShip)
+        {
+            _refitShip = state.Ship;
+            _refitTiers.Clear();
+        }
+
         if (!SameRefits(state.Upgrades))
         {
             RefitContainer.RemoveAllChildren();
