@@ -111,9 +111,10 @@ plastitanium units per wall at a mobile drydock (about 20 plastitanium sheets fo
 ship's repair snapshot, so the ship repair tool and drydock repairs rebuild durasteel, with no refit charge.
 
 A refit buys the next tier any unit falls short of, for every unit of the line, and is recorded once its job finishes.
-If the cranes skipped something, the ship owns the highest tier every unit reaches. Clicking a mark lamp on the console picks a higher tier instead: the cost line and the key follow
-the pick, and the job takes every unit straight to it, paying each tier's step on the way. A pick is dropped when another
-ship takes the berth. The console state lists each
+If the cranes skipped something, the ship owns the highest tier every unit reaches, never less than it owned before. Clicking a mark lamp on the console picks a higher tier instead: the cost line and the key follow
+the pick, and the job takes every unit straight to it, paying each tier's step on the way. At a
+mobile drydock, a stock part of the picked tier taken from the parts silo covers its unit's materials for every step.
+A pick is dropped when another ship takes the berth. The console state lists each
 buyable tier's price, bill and parts (`WGDrydockUpgradeEntry.Steps`), and the upgrade message and a booking carry the
 tier, 0 meaning the next. A repair then brings each owned line back to tier, rebuilt machines included: units the ship paid
 for cost `refitRepairShare` (20%) of their tiers, and units past that coverage, such as machines added later, pay in

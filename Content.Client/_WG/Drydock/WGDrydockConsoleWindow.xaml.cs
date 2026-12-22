@@ -628,8 +628,12 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
             && entry.Steps.Find(s => s.Tier == picked.Tier) is { } step)
             return step;
 
+        // No steps are sent while a job runs, which leaves the pick for when it ends.
+        if (entry.Steps.Count == 0)
+            return null;
+
         _refitTiers[entry.Id] = (entry.Tier, entry.NextTier);
-        return entry.Steps.Count > 0 ? entry.Steps[0] : null;
+        return entry.Steps[0];
     }
 
     /// <summary>Sets a refit row's texts, lamps and disabled flags from the console state.</summary>

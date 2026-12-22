@@ -16,7 +16,7 @@ namespace Content.IntegrationTests.Tests._WG.Drydock;
 [TestOf(typeof(WGDrydockConsoleWindow))]
 public sealed class WGDrydockConsoleWindowTest
 {
-    /// <summary>A picked refit tier stays while the same ship is berthed and is dropped for another one.</summary>
+    /// <summary>A picked refit tier stays while the same ship is berthed, through a job too, and is dropped for another one.</summary>
     [Test]
     public async Task PickedTierStaysWithItsShip()
     {
@@ -41,30 +41,38 @@ public sealed class WGDrydockConsoleWindowTest
         await client.WaitPost(() => window.UpdateState(State(1)));
         Assert.That(pips.Selected, Is.EqualTo(3), "The pick should stay while the same ship is berthed.");
 
+        await client.WaitPost(() =>
+        {
+            window.UpdateState(State(1, working: true));
+            window.UpdateState(State(1));
+        });
+        Assert.That(pips.Selected, Is.EqualTo(3), "The pick should be back once a job on another line ends.");
+
         await client.WaitPost(() => window.UpdateState(State(2)));
         Assert.That(pips.Selected, Is.EqualTo(1), "Another ship should start on its own next tier.");
 
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>A console state for a ship with one stock refit line of three tiers.</summary>
-    private static WGDrydockConsoleState State(int ship)
+    /// <summary>A console state for a ship with one stock refit line of three tiers, which has no steps while a job runs.</summary>
+    private static WGDrydockConsoleState State(int ship, bool working = false)
     {
         return new WGDrydockConsoleState
         {
             Ship = new NetEntity(ship),
             ShipName = "Twin",
             CraneCount = 1,
+            Working = working,
             Upgrades = new List<WGDrydockUpgradeEntry>
             {
                 new()
                 {
                     Id = "Line",
                     Name = "Line",
-                    Units = 1,
+                    Units = working ? 0 : 1,
                     MaxTier = 3,
-                    NextTier = 1,
-                    Steps = Enumerable.Range(1, 3).Select(tier => new WGDrydockRefitStep { Tier = tier, Price = tier }).ToList(),
+                    NextTier = working ? 0 : 1,
+                    Steps = Enumerable.Range(1, working ? 0 : 3).Select(tier => new WGDrydockRefitStep { Tier = tier, Price = tier }).ToList(),
                 },
             },
         };

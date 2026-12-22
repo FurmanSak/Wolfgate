@@ -1017,7 +1017,6 @@ public sealed partial class WGDrydockSystem : EntitySystem
 
     /// <summary>
     /// Finds the berthed ship and checks the drydock can start on it: idle, unreserved for others, and held still.
-    /// Clears the console's booking on success.
     /// </summary>
     private bool TryGetWorkableShip(EntityUid console, WGDrydockConsoleComponent comp, EntityUid actor, out EntityUid ship)
     {
@@ -1036,9 +1035,6 @@ public sealed partial class WGDrydockSystem : EntitySystem
 
         if (IsShipyardGrid(console, comp, berthed))
             return Deny(console, comp, actor, Loc.GetString("drydock-console-own-grid"));
-
-        if (booking != null)
-            RemoveBooking(console, booking);
 
         ship = berthed;
         return true;
@@ -1095,7 +1091,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
             _stasis.Unpin(berth, $"drydock {ent.Owner}");
     }
 
-    /// <summary>Starts a paid job: queues its items, then deploys the cranes over the ship.</summary>
+    /// <summary>Starts a paid job in place of any booking on the console: queues its items, then deploys the cranes over the ship.</summary>
     public void StartJob(EntityUid console, WGDrydockConsoleComponent comp, EntityUid ship, EntityUid? payer, List<WGDrydockWorkItem> items, int price, bool paidInMaterials = false, string? voucher = null, float refundScale = 1f)
     {
         if (IsShipyardGrid(console, comp, ship))
@@ -1103,6 +1099,9 @@ public sealed partial class WGDrydockSystem : EntitySystem
             Log.Warning($"Refused a drydock job on its own grid {ToPrettyString(ship)} from {ToPrettyString(console)}.");
             return;
         }
+
+        if (TryComp<WGDrydockBookingComponent>(console, out var booking))
+            RemoveBooking(console, booking);
 
         TurnOffBerthLights(console, comp);
         var job = AddComp<WGDrydockJobComponent>(console);

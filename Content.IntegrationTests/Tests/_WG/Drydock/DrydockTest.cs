@@ -1339,13 +1339,16 @@ public sealed class DrydockTest
                     "The last tier should cost every tier's step on the way.");
             });
 
-            // A tier past the line's last can't be bought.
+            // A tier past the line's last can't be bought, and the refusal leaves the ship's booking alone.
+            em.EnsureComponent<WGDrydockBookingComponent>(console).Ship = ship;
             RaiseUiMessage(pair, console, WGDrydockConsoleUiKey.Key, new WGDrydockUpgradeMessage(ThrusterRefit.Id, top + 1), payer);
             Assert.That(em.HasComponent<WGDrydockJobComponent>(console), Is.False, "A tier past the last should be refused.");
+            Assert.That(em.HasComponent<WGDrydockBookingComponent>(console), Is.True, "A refused refit should keep the booking.");
 
             startBalance = em.GetComponent<BankAccountComponent>(payer).Balance;
             RaiseUiMessage(pair, console, WGDrydockConsoleUiKey.Key, new WGDrydockUpgradeMessage(ThrusterRefit.Id, top), payer);
             Assert.That(em.HasComponent<WGDrydockJobComponent>(console), Is.True, "The refit to the last tier should start.");
+            Assert.That(em.HasComponent<WGDrydockBookingComponent>(console), Is.False, "A started job should replace the booking.");
             Assert.That(startBalance - em.GetComponent<BankAccountComponent>(payer).Balance, Is.EqualTo(steps[^1].Price),
                 "The payer should be charged the picked tier's price.");
         });
