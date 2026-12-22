@@ -32,7 +32,8 @@ public sealed partial class ServerPreferencesManager
         int character,
         ref HumanoidCharacterProfile profile,
         HumanoidCharacterProfile? stored,
-        int? sentBalance)
+        int? sentBalance,
+        List<WgAugmentCharge> charges)
     {
         var sent = profile;
         var hardware = _entityManager.System<WGAugmentSystem>();
@@ -65,7 +66,7 @@ public sealed partial class ServerPreferencesManager
         }
         else if (profile.BankBalance != sent.BankBalance)
         {
-            WgRecordAugment(userId, character, profile.Name, Loc.GetString("wg-bank-ledger-note-bio-order"),
+            WgCharge(charges, profile.Name, Loc.GetString("wg-bank-ledger-note-bio-order"),
                 profile.BankBalance - sent.BankBalance, profile.BankBalance);
         }
 
@@ -102,7 +103,7 @@ public sealed partial class ServerPreferencesManager
             paid[id] = copies - 1;
             balance += refund;
             _sawmill.Info($"User {userId} sold augment {id} off {name} for {refund}.");
-            WgRecordAugment(userId, character, name, sold.ID, refund, balance);
+            WgCharge(charges, name, sold.ID, refund, balance);
         }
 
         // A missing pick alone is no sale: the creator also leaves out what stopped fitting the character.
@@ -135,7 +136,7 @@ public sealed partial class ServerPreferencesManager
             balance -= augment.Price;
             unlocks.Add(augment.ID);
             _sawmill.Info($"User {userId} unlocked augment {augment.ID} on {name} for {augment.Price}.");
-            WgRecordAugment(userId, character, name, augment.ID, -augment.Price, balance);
+            WgCharge(charges, name, augment.ID, -augment.Price, balance);
             return true;
         }
 
@@ -218,19 +219,87 @@ public sealed partial class ServerPreferencesManager
     }
 
     /// <summary>
-    /// Records cyberware bought or sold back in the character editor in the character's bank ledger and the admin log
-    /// (#1347), since it changes the balance directly rather than through the bank system.
+    /// A price paid or refunded for cyberware in the character editor (#1347). It changes the balance directly, not
+    /// through the bank system, so it is recorded from here, once the profile that carries it is saved.
     /// </summary>
-    private void WgRecordAugment(NetUserId userId, int character, string name, string augment, long amount, long balance)
+    private sealed class WgAugmentCharge(string name, string augment, long amount, long balance, DateTime time)
     {
-        if (amount == 0)
+        public readonly string Name = name;
+        public readonly string Augment = augment;
+        public readonly long Amount = amount;
+        public readonly long Balance = balance;
+        public readonly DateTime Time = time;
+        public bool Recorded;
+    }
+
+    /// <summary>
+    /// Charges in a cached profile that isn't saved yet. After a save that fails they stay, since the next one that
+    /// succeeds stores them too.
+    /// </summary>
+    private readonly Dictionary<(NetUserId User, int Slot), List<WgAugmentCharge>> _wgCharges = new();
+
+    private void WgCharge(List<WgAugmentCharge> charges, string name, string augment, long amount, long balance)
+    {
+        if (amount != 0)
+            charges.Add(new WgAugmentCharge(name, augment, amount, balance, _entityManager.System<WGBankLedgerSystem>().Stamp()));
+    }
+
+    /// <summary>Holds a profile's new charges, and returns all that saving it would store.</summary>
+    private WgAugmentCharge[] WgHoldCharges(NetUserId user, int slot, List<WgAugmentCharge> charges)
+    {
+        if (!_wgCharges.TryGetValue((user, slot), out var held))
+        {
+            if (charges.Count == 0)
+                return Array.Empty<WgAugmentCharge>();
+
+            _wgCharges[(user, slot)] = held = new List<WgAugmentCharge>();
+        }
+
+        held.AddRange(charges);
+        return held.ToArray();
+    }
+
+    /// <summary>Drops charges whose edit was taken back.</summary>
+    private void WgDropCharges(NetUserId user, int slot, IReadOnlyCollection<WgAugmentCharge> charges)
+    {
+        if (!_wgCharges.TryGetValue((user, slot), out var held))
             return;
 
-        var ledger = _entityManager.System<WGBankLedgerSystem>();
-        using (ledger.Reason(WGBankLedgerKind.Cyberware, _protos.TryIndex<WGAugmentPrototype>(augment, out var proto) && proto.Name is { } title ? Loc.GetString(title) : augment))
-            ledger.Record(userId.UserId, character, amount, balance);
+        held.RemoveAll(charge => charges.Contains(charge));
+        if (held.Count == 0)
+            _wgCharges.Remove((user, slot));
+    }
 
-        _wgAdminLog.Add(LogType.Action, LogImpact.Low,
-            $"User {userId} {(amount < 0 ? "bought" : "sold back")} cyberware {augment} on {name} for {Math.Abs(amount)}, leaving {balance} in the bank");
+    /// <summary>Drops every charge held for a player whose cached profiles are gone.</summary>
+    private void WgDropCharges(NetUserId user)
+    {
+        foreach (var key in _wgCharges.Keys.Where(k => k.User == user).ToList())
+            _wgCharges.Remove(key);
+    }
+
+    /// <summary>
+    /// Records charges that are saved now in the character's bank ledger and the admin log, each once however many
+    /// saves carried it.
+    /// </summary>
+    private void WgRecordCharges(NetUserId user, int slot, WgAugmentCharge[] charges)
+    {
+        if (charges.Length == 0)
+            return;
+
+        WgDropCharges(user, slot, charges);
+        var ledger = _entityManager.System<WGBankLedgerSystem>();
+        foreach (var charge in charges)
+        {
+            if (charge.Recorded)
+                continue;
+
+            charge.Recorded = true;
+            var title = _protos.TryIndex<WGAugmentPrototype>(charge.Augment, out var proto) && proto.Name is { } name
+                ? Loc.GetString(name)
+                : charge.Augment;
+            ledger.Record(user.UserId, slot, charge.Amount, charge.Balance, (WGBankLedgerKind.Cyberware, title), charge.Time);
+            _wgAdminLog.Add(LogType.Action, LogImpact.Low,
+                $"User {user} {(charge.Amount < 0 ? "bought" : "sold back")} cyberware {charge.Augment} on {charge.Name} for {Math.Abs(charge.Amount)}, leaving {charge.Balance} in the bank");
+        }
     }
 }

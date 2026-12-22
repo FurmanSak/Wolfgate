@@ -31,11 +31,17 @@ public sealed class WGBankLedgerAdminCompany
     public List<WGCompanyLedgerEntry> Ledger = new();
 }
 
-/// <summary>A player's bank ledger for staff, with every stored row and their company in full.</summary>
+/// <summary>
+/// A player's bank ledger for staff, with every stored row and their company in full, or word that it couldn't be read.
+/// </summary>
 [Serializable, NetSerializable]
 public sealed class WGBankLedgerAdminEvent : EntityEventArgs
 {
     public NetUserId Player;
+
+    /// <summary>The slot that was asked for, so the window can tell an answer to an earlier choice.</summary>
+    public int? Requested;
+    public bool Failed;
     public string PlayerName = string.Empty;
     public List<WGBankLedgerCharacter> Characters = new();
     public int Slot;

@@ -17,26 +17,36 @@ went or came from: ship purchases and sales, crew payments, loadouts, savings, p
 after playtest (Company, Cash, Purchase, Sale, Refund, Contract, Reward, Fine, Payment, Admin) across about 60 bank calls.
 Upstream files get one marked line each. An offline change keeps the label open when it started, across its database
 save. Anything unlabelled is a plain deposit or withdrawal. Cyberware bought or sold back in the character editor changes the
-balance directly rather than through the bank, so `ServerPreferencesManager.Augments.cs` records it itself. It also adds
-an admin log entry, so staff can see the purchase without server logs. V.NET transfers, which commit both sides at once,
+balance directly rather than through the bank, so `ServerPreferencesManager.Augments.cs` records it itself, once the
+profile that carries it is saved. It also adds an admin log entry, so staff can see the purchase without server logs. V.NET transfers, which commit both sides at once,
 are recorded in `BankSystem.PayVipers`.
 
-A row whose character isn't saved yet, such as cyberware bought while creating one, waits up to a minute for it. Deleting a
-character drops the rows held for it (`WGBankLedgerSystem.Forget`), so a new one in the slot starts empty. At shutdown the
-server waits up to 5 s for the last batch.
+No row is lost, doubled or given to another character:
+
+- Every row has its own time, to the microsecond (`WGBankLedgerSystem.Stamp`). It orders a ledger, decides which rows are
+  the newest 200, and tells a row that is stored from the same one still in memory.
+- One batch is written at a time, all or nothing. One that fails waits for the next and is checked against what is stored,
+  in case only the database's answer was lost. A trim that fails is left to the next write.
+- A row whose character isn't saved yet waits up to a minute for it.
+- Deleting a character sets its waiting rows aside (`Forget`) and marks when. The database is told which rows are from
+  before that, also in a batch already on its way, so a new character in the slot can't get them. If the deletion fails,
+  they go back.
+- At shutdown the server waits up to 5 s for the batch on its way and the last one.
 
 ## Staff tools
 
 - **Player Panel → Bank ledger** (Admin): every stored row of any of the player's characters (online or offline, with a
   character picker), and their company as its owner sees it: balance, members and ranks, and its newest 500 ledger rows
   unfiltered. Each view is written to the admin log.
-- `bankledger <player> [count] [slot]` (Admin) prints the same in the console; `economyreport` (Admin) prints the round
+- `bankledger <player> [count] [slot]` (Admin) prints a character's newest rows (25 unless told otherwise, 200 at most) and
+  their company's name, tag and balance; `companyledger` prints a company's rows. `economyreport` (Admin) prints the round
   so far: money in and out by label, top gainers and losers, companies and alerts.
 - **Fast-income alert:** staff with admin chat are alerted when one character takes in `wg.economy.alert_amount`
   credits (500,000) within `wg.economy.alert_minutes` (10), with the labels involved. Admin adjustments don't count.
 - **Round dump** (`WGEconomyDumpSystem`), off unless `wg.economy.dump_enabled` is set: every bank and company change of a round goes to
   `data/wg_economy/round-<id>/` as `bank.jsonl` and `company.jsonl` (one JSON object per line, appended every 10 s),
-  with `meta.json` and, at round end, `summary.json`. `data/wg_economy/SCHEMA.md` describes every field for staff tools
+  with `meta.json` and, at round end, `summary.json`. A batch that can't be written is tried again, after its round too, and
+  what a failed write left in the file is cut off first. `data/wg_economy/SCHEMA.md` describes every field for staff tools
   and agents. Players are a random id that lasts one round; `wg.economy.dump_names` (off) writes real usernames, user
   ids, character names and notes instead. `wg.economy.dump_rounds` (200) sets how many rounds are kept.
 

@@ -76,6 +76,12 @@ public sealed partial class WGEconomyDumpSystem : EntitySystem
     /// <summary>The random id that stands for each player in this round's dump while names are off.</summary>
     private readonly Dictionary<Guid, Guid> _aliases = new();
 
+    /// <summary>Rows of finished rounds that couldn't be written yet, with the file they belong in.</summary>
+    private readonly List<(ResPath Path, string Text)> _late = new();
+
+    /// <summary>Files a failed write may have left part of a batch in, and how long they were before it.</summary>
+    private readonly Dictionary<ResPath, long> _torn = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -240,16 +246,23 @@ public sealed partial class WGEconomyDumpSystem : EntitySystem
     public void Flush()
     {
         _peakPlayers = Math.Max(_peakPlayers, _players.PlayerCount);
-        if (!_active || !_cfg.GetCVar(WGEconomyCVars.DumpEnabled))
+        if (!_cfg.GetCVar(WGEconomyCVars.DumpEnabled))
         {
             _bankLines.Clear();
             _companyLines.Clear();
+            _late.Clear();
             return;
         }
 
-        Append(RoundFolder(_round) / "bank.jsonl", _bankLines);
-        Append(RoundFolder(_round) / "company.jsonl", _companyLines);
+        _late.RemoveAll(late => Append(late.Path, late.Text));
+        if (Append(BankFile, _bankLines.ToString()))
+            _bankLines.Clear();
+        if (Append(CompanyFile, _companyLines.ToString()))
+            _companyLines.Clear();
     }
+
+    private ResPath BankFile => RoundFolder(_round) / "bank.jsonl";
+    private ResPath CompanyFile => RoundFolder(_round) / "company.jsonl";
 
     /// <summary>The folder a round's dump is written to.</summary>
     public static ResPath RoundFolder(int round) => Folder / $"round-{round}";
@@ -287,6 +300,10 @@ public sealed partial class WGEconomyDumpSystem : EntitySystem
             Try(() => _resources.UserData.WriteAllText(RoundFolder(_round) / "summary.json",
                 JsonSerializer.Serialize(report, JsonIndented)), $"write the economy summary of round {_round}");
             WriteMeta(DateTime.UtcNow);
+            if (_bankLines.Length > 0)
+                _late.Add((BankFile, _bankLines.ToString()));
+            if (_companyLines.Length > 0)
+                _late.Add((CompanyFile, _companyLines.ToString()));
         }
 
         _active = false;
@@ -373,22 +390,26 @@ public sealed partial class WGEconomyDumpSystem : EntitySystem
         lines.Append(JsonSerializer.Serialize(line, Json)).Append('\n');
     }
 
-    private void Append(ResPath path, StringBuilder lines)
+    /// <summary>Adds lines to a file, all or none. False when they have to be tried again.</summary>
+    private bool Append(ResPath path, string lines)
     {
-        if (lines.Length == 0)
-            return;
-
-        var text = lines.ToString();
-        if (!Try(() =>
+        return lines.Length == 0 || Try(() =>
+        {
+            _resources.UserData.CreateDir(path.Directory);
+            if (_torn.TryGetValue(path, out var whole) && _resources.UserData.Exists(path))
             {
-                _resources.UserData.CreateDir(path.Directory);
-                using var stream = _resources.UserData.Open(path, FileMode.Append, FileAccess.Write, FileShare.Read);
-                using var writer = new StreamWriter(stream, new UTF8Encoding(false));
-                writer.Write(text);
-            }, $"append to {path}"))
-            return;
+                using var torn = _resources.UserData.Open(path, FileMode.Open, FileAccess.Write, FileShare.Read);
+                torn.SetLength(whole);
+            }
 
-        lines.Remove(0, text.Length);
+            using (var stream = _resources.UserData.Open(path, FileMode.Append, FileAccess.Write, FileShare.Read))
+            {
+                _torn[path] = stream.Position;
+                stream.Write(Encoding.UTF8.GetBytes(lines));
+            }
+
+            _torn.Remove(path);
+        }, $"append to {path}");
     }
 
     /// <summary>Deletes the oldest round folders beyond the number kept.</summary>

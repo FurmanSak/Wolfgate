@@ -41,13 +41,20 @@ public sealed partial class WGBankLedgerSystem
         catch (Exception e)
         {
             Log.Error($"Failed to read the bank ledger of {ev.Player} for {staff.Name}: {e}");
-            return;
+            view = null;
         }
 
         // Rechecked: staff rights can be taken away while the database answers.
-        if (view == null || staff.Status == SessionStatus.Disconnected || !_admins.HasAdminFlag(staff, AdminFlags.Admin))
+        if (staff.Status == SessionStatus.Disconnected || !_admins.HasAdminFlag(staff, AdminFlags.Admin))
             return;
 
+        if (view == null)
+        {
+            RaiseNetworkEvent(new WGBankLedgerAdminEvent { Player = ev.Player, Requested = ev.Slot, Failed = true }, staff.Channel);
+            return;
+        }
+
+        view.Requested = ev.Slot;
         _adminLog.Add(LogType.AdminCommands, LogImpact.Low,
             $"{staff.Name} viewed the bank ledger of {view.PlayerName}, slot {view.Slot}");
         RaiseNetworkEvent(view, staff.Channel);
@@ -68,9 +75,7 @@ public sealed partial class WGBankLedgerSystem
             : session != null && _companies.PlayedSlot(session) is { } played ? played
             : prefs.SelectedCharacterIndex;
 
-        // Rows still waiting to be written are newer than anything stored.
-        var pending = _queue.Where(w => w.UserId == player.UserId && w.Slot == chosen).Reverse().Select(Row).ToList();
-        var stored = await _db.GetBankLedgerAsync(player.UserId, chosen, personalRows);
+        var personal = await ReadAsync((player.UserId, chosen), personalRows);
         var profileIds = await _db.GetProfileIdsAsync(player.UserId);
         var company = profileIds.TryGetValue(chosen, out var profileId)
             ? await _companies.AdminCompany(profileId, AdminCompanyRows)
@@ -85,10 +90,7 @@ public sealed partial class WGBankLedgerSystem
             Balance = prefs.Characters.TryGetValue(chosen, out var profile) && profile is HumanoidCharacterProfile humanoid
                 ? humanoid.BankBalance
                 : 0,
-            Personal = pending
-                .Concat(stored.Select(s => new WGBankLedgerRow(s.Time, (WGBankLedgerKind) s.Kind, s.Amount, s.BalanceAfter, s.Note)))
-                .Take(personalRows)
-                .ToList(),
+            Personal = personal,
             Company = company,
         };
     }

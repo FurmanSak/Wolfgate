@@ -18,8 +18,8 @@ public sealed class WGBankLedgerAdminWindow : DefaultWindow
     private static readonly Color In = Color.FromHex("#7FD67F");
     private static readonly Color Out = Color.FromHex("#E07C6C");
 
-    /// <summary>Raised when staff pick another of the player's characters.</summary>
-    public event Action<int>? OnSlotSelected;
+    /// <summary>Raised to ask the server for a character's ledger; null is the one the player is on.</summary>
+    public event Action<int?>? OnRequested;
 
     public readonly NetUserId Player;
 
@@ -28,7 +28,10 @@ public sealed class WGBankLedgerAdminWindow : DefaultWindow
     private readonly TabContainer _tabs = new() { VerticalExpand = true };
     private readonly BoxContainer _personal = Column();
     private readonly BoxContainer _company = Column();
-    private int _slot = -1;
+    private readonly Button _retry = new() { Text = Loc.GetString("wg-bank-ledger-admin-retry"), Visible = false };
+
+    /// <summary>The character asked for last. Answers about any other come too late to show.</summary>
+    private int? _requested;
 
     public WGBankLedgerAdminWindow(NetUserId player, string name)
     {
@@ -39,12 +42,14 @@ public sealed class WGBankLedgerAdminWindow : DefaultWindow
 
         var top = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
         top.AddChild(_summary);
+        top.AddChild(_retry);
         top.AddChild(_characters);
+        _retry.OnPressed += _ => Request(_requested);
         _characters.OnItemSelected += args =>
         {
             _characters.SelectId(args.Id);
-            if (args.Id != _slot)
-                OnSlotSelected?.Invoke(args.Id);
+            if (args.Id != _requested)
+                Request(args.Id);
         };
 
         _tabs.AddChild(Scroll(_personal));
@@ -57,14 +62,33 @@ public sealed class WGBankLedgerAdminWindow : DefaultWindow
         body.AddChild(top);
         body.AddChild(_tabs);
         Contents.AddChild(body);
+    }
 
+    /// <summary>Asks for a character's ledger, by slot; null is the one the player is on.</summary>
+    public void Request(int? slot)
+    {
+        _requested = slot;
+        _retry.Visible = false;
         _summary.Text = Loc.GetString("wg-bank-ledger-loading");
+        OnRequested?.Invoke(slot);
     }
 
     /// <summary>Shows what the server sent.</summary>
     public void Update(WGBankLedgerAdminEvent view)
     {
-        _slot = view.Slot;
+        if (view.Requested != _requested)
+            return;
+
+        _retry.Visible = view.Failed;
+        if (view.Failed)
+        {
+            // What is on screen belongs to another character, or is out of date.
+            _summary.Text = Loc.GetString("wg-bank-ledger-admin-failed");
+            _personal.RemoveAllChildren();
+            _company.RemoveAllChildren();
+            return;
+        }
+
         _characters.Clear();
         foreach (var character in view.Characters)
             _characters.AddItem(Loc.GetString("wg-bank-ledger-admin-character", ("name", character.Name), ("slot", character.Slot)),

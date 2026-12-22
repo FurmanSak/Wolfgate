@@ -99,6 +99,52 @@ public sealed class WGBankLedgerTest
         Assert.That(await db.GetBankLedgerAsync(user.UserId, slot, 5), Has.Count.EqualTo(1),
             "A deleted character's waiting rows shouldn't reach the next one in its slot.");
 
+        await server.WaitPost(() =>
+        {
+            ledger.Record(user.UserId, slot, 20, 980);
+            var undo = ledger.Forget(user.UserId, slot);
+            undo();
+            flush = ledger.FlushAsync();
+        });
+        await flush;
+        rows = await db.GetBankLedgerAsync(user.UserId, slot, 5);
+        Assert.That(rows.Select(r => r.Amount), Is.EqualTo(new long[] { 20, -50 }), "A deletion that failed should give its rows back.");
+
+        await db.SaveCharacterSlotAsync(user, null, slot);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// The newest rows are kept whatever order they arrive in, a batch tried again adds only what isn't stored, and a
+    /// deleted character's rows are handed back.
+    /// </summary>
+    [Test]
+    public async Task BatchesKeepEachRowOnce()
+    {
+        const int slot = 9;
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var prefs = server.ResolveDependency<IServerPreferencesManager>();
+        var db = server.ResolveDependency<IServerDbManager>();
+        var user = pair.Player!.UserId;
+        var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        WGBankLedgerWrite Row(int number, bool retried = false) =>
+            new(user.UserId, slot, start.AddMinutes(number), WGBankLedgerKind.Deposit, 10, number, string.Empty, retried);
+        async Task<long[]> Stored() => (await db.GetBankLedgerAsync(user.UserId, slot, 20)).Select(r => r.BalanceAfter).ToArray();
+
+        await db.SaveCharacterSlotAsync(user, prefs.GetPreferences(user).SelectedCharacter, slot);
+        await db.AddBankLedgerAsync(new[] { Row(2), Row(3) }, 2);
+        await db.AddBankLedgerAsync(new[] { Row(1) }, 2);
+        Assert.That(await Stored(), Is.EqualTo(new long[] { 3, 2 }), "An older row that arrives late shouldn't push out newer ones.");
+
+        await db.AddBankLedgerAsync(new[] { Row(3, true), Row(4, true) }, 20);
+        Assert.That(await Stored(), Is.EqualTo(new long[] { 4, 3, 2 }), "A row stored before its batch failed shouldn't be stored twice.");
+
+        var left = await db.AddBankLedgerAsync(new[] { Row(5), Row(6) }, 20, row => row.BalanceAfter == 5);
+        Assert.That(left.Select(r => r.BalanceAfter), Is.EqualTo(new long[] { 5 }));
+        Assert.That(await Stored(), Is.EqualTo(new long[] { 6, 4, 3, 2 }));
+
         await db.SaveCharacterSlotAsync(user, null, slot);
         await pair.CleanReturnAsync();
     }

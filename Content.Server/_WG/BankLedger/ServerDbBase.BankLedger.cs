@@ -9,11 +9,12 @@ namespace Content.Server.Database;
 public abstract partial class ServerDbBase
 {
     /// <summary>
-    /// Writes bank ledger rows in one go, each to the character in its player's slot, then keeps only the newest
-    /// <paramref name="keep"/> rows of each character written to. Returns the rows whose slot has no saved character,
-    /// which aren't written.
+    /// Writes bank ledger rows all together or, when it throws, not at all, each to the character in its player's slot,
+    /// then keeps only the newest <paramref name="keep"/> rows of each character written to. Returns the rows it left
+    /// out: those whose slot has no saved character, and those <paramref name="deleted"/> says belonged to a deleted one.
     /// </summary>
-    public async Task<List<WGBankLedgerWrite>> AddBankLedgerAsync(IReadOnlyList<WGBankLedgerWrite> rows, int keep, CancellationToken cancel = default)
+    public async Task<List<WGBankLedgerWrite>> AddBankLedgerAsync(IReadOnlyList<WGBankLedgerWrite> rows, int keep,
+        Func<WGBankLedgerWrite, bool>? deleted = null, CancellationToken cancel = default)
     {
         var unsaved = new List<WGBankLedgerWrite>();
         if (rows.Count == 0)
@@ -28,16 +29,34 @@ public abstract partial class ServerDbBase
             .ToListAsync(cancel);
         var ids = profiles.ToDictionary(p => (p.UserId, p.Slot), p => p.Id);
 
+        // A batch can fail after it was stored, when only the answer was lost, so a second try looks first.
+        var stored = new HashSet<(int Profile, DateTime Time)>();
+        var retried = rows.Where(r => r.Retried).ToList();
+        if (retried.Count > 0)
+        {
+            var since = retried.Min(r => r.Time);
+            var owners = ids.Values.ToList();
+            var found = await ctx.WolfgateBankLedger.AsNoTracking()
+                .Where(l => owners.Contains(l.ProfileId) && l.Time >= since)
+                .Select(l => new { l.ProfileId, l.Time })
+                .ToListAsync(cancel);
+            stored.UnionWith(found.Select(l => (l.ProfileId, l.Time)));
+        }
+
         var written = new HashSet<int>();
         foreach (var row in rows)
         {
-            if (!ids.TryGetValue((row.UserId, row.Slot), out var profile))
+            // Asked after the characters are read: a deletion that starts later takes the row along or refuses the batch.
+            if (!ids.TryGetValue((row.UserId, row.Slot), out var profile) || deleted?.Invoke(row) == true)
             {
                 unsaved.Add(row);
                 continue;
             }
 
             written.Add(profile);
+            if (row.Retried && stored.Contains((profile, row.Time)))
+                continue;
+
             ctx.WolfgateBankLedger.Add(new WolfgateBankLedger
             {
                 ProfileId = profile,
@@ -45,25 +64,42 @@ public abstract partial class ServerDbBase
                 Kind = (int) row.Kind,
                 Amount = row.Amount,
                 BalanceAfter = row.BalanceAfter,
-                Note = row.Note.Length > 128 ? row.Note[..128] : row.Note,
+                Note = row.Note,
             });
         }
 
         await ctx.SaveChangesAsync(cancel);
 
-        foreach (var profile in written)
+        // The rows are stored by now: a failure here must not send them back to be written again.
+        try
         {
-            var cutoff = await ctx.WolfgateBankLedger.AsNoTracking()
-                .Where(l => l.ProfileId == profile)
-                .OrderByDescending(l => l.Time).ThenByDescending(l => l.Id)
-                .Skip(keep)
-                .Select(l => (int?) l.Id)
-                .FirstOrDefaultAsync(cancel);
-            if (cutoff is { } oldest)
-                await ctx.WolfgateBankLedger.Where(l => l.ProfileId == profile && l.Id <= oldest).ExecuteDeleteAsync(cancel);
+            foreach (var profile in written)
+                await TrimBankLedger(ctx, profile, keep, cancel);
+        }
+        catch (Exception e)
+        {
+            _opsLog.Error($"Failed to trim bank ledgers, which the next write to them does: {e}");
         }
 
         return unsaved;
+    }
+
+    /// <summary>Deletes all but a character's newest bank ledger rows.</summary>
+    private static async Task TrimBankLedger(ServerDbContext ctx, int profile, int keep, CancellationToken cancel)
+    {
+        var oldest = await ctx.WolfgateBankLedger.AsNoTracking()
+            .Where(l => l.ProfileId == profile)
+            .OrderByDescending(l => l.Time).ThenByDescending(l => l.Id)
+            .Skip(keep)
+            .Select(l => new { l.Time, l.Id })
+            .FirstOrDefaultAsync(cancel);
+        if (oldest == null)
+            return;
+
+        var (time, id) = (oldest.Time, oldest.Id);
+        await ctx.WolfgateBankLedger
+            .Where(l => l.ProfileId == profile && (l.Time < time || l.Time == time && l.Id <= id))
+            .ExecuteDeleteAsync(cancel);
     }
 
     /// <summary>The newest bank ledger rows of the character in a player's slot, newest first.</summary>

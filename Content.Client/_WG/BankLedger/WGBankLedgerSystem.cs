@@ -1,5 +1,6 @@
 using Content.Shared._WG.BankLedger;
 using Robust.Shared.Network;
+using Robust.Shared.Timing;
 
 namespace Content.Client._WG.BankLedger;
 
@@ -7,8 +8,16 @@ namespace Content.Client._WG.BankLedger;
 /// Opens the bank ledger from the PDA balance and fills it from the server (#1347), and opens staff ledger windows for
 /// other players from the Player Panel.
 /// </summary>
-public sealed class WGBankLedgerSystem : EntitySystem
+public sealed partial class WGBankLedgerSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _timing = default!;
+
+    /// <summary>How long to wait for an answer before asking again. The server drops requests less than a second apart.</summary>
+    private static readonly TimeSpan AskInterval = TimeSpan.FromSeconds(2);
+
+    /// <summary>Whether the open window still waits for its rows.</summary>
+    private bool _waiting;
+    private TimeSpan _nextAsk;
     private WGBankLedgerWindow? _window;
     private readonly Dictionary<NetUserId, WGBankLedgerAdminWindow> _adminWindows = new();
 
@@ -41,6 +50,16 @@ public sealed class WGBankLedgerSystem : EntitySystem
             _window.MoveToFront();
         }
 
+        _waiting = true;
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+        if (_window == null || !_waiting || _timing.RealTime < _nextAsk)
+            return;
+
+        _nextAsk = _timing.RealTime + AskInterval;
         RaiseNetworkEvent(new WGBankLedgerRequestEvent());
     }
 
@@ -55,16 +74,17 @@ public sealed class WGBankLedgerSystem : EntitySystem
         {
             window = new WGBankLedgerAdminWindow(player, name);
             window.OnClose += () => _adminWindows.Remove(player);
-            window.OnSlotSelected += slot => RaiseNetworkEvent(new WGBankLedgerAdminRequestEvent(player, slot));
+            window.OnRequested += slot => RaiseNetworkEvent(new WGBankLedgerAdminRequestEvent(player, slot));
             _adminWindows[player] = window;
             window.OpenCentered();
         }
 
-        RaiseNetworkEvent(new WGBankLedgerAdminRequestEvent(player, null));
+        window.Request(null);
     }
 
     private void OnLedger(WGBankLedgerEvent ev)
     {
+        _waiting = false;
         _window?.Update(ev);
     }
 

@@ -1,5 +1,7 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Content.Server._NF.Bank;
@@ -8,7 +10,11 @@ using Content.Server.Preferences.Managers;
 using Content.Shared._WG.BankLedger;
 using Content.Shared.Preferences;
 using Robust.Shared.Configuration;
+using Robust.Shared.Console;
 using Robust.Shared.ContentPack;
+using Robust.Shared.Log;
+using Robust.Shared.Player;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.BankLedger;
 
@@ -111,14 +117,78 @@ public sealed class WGEconomyToolsTest
             Assert.That(result.Characters.Any(c => c.Slot == slot));
         });
 
-        // The commands run from the server console.
+        // The commands print the same rows and totals.
+        var totals = new RecordingShell(server.ConsoleHost);
+        var rows = new RecordingShell(server.ConsoleHost);
         await server.WaitPost(() =>
         {
-            server.ConsoleHost.ExecuteCommand("economyreport");
-            server.ConsoleHost.ExecuteCommand($"bankledger {session.UserId} 5");
+            server.ConsoleHost.AvailableCommands["economyreport"].Execute(totals, string.Empty, Array.Empty<string>());
+            server.ConsoleHost.AvailableCommands["bankledger"].Execute(rows, string.Empty, new[] { session.UserId.ToString(), "5" });
         });
-        await server.WaitRunTicks(5);
+        await PoolManager.WaitUntil(server, () => rows.Errors.Count > 0 || rows.Lines.Count(line => line.Contains("Bounty")) == 4);
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows.Errors.Concat(totals.Errors), Is.Empty);
+            Assert.That(rows.Lines.Count(line => line.Contains("Test Bounty") && line.Contains("600")), Is.EqualTo(3));
+            Assert.That(totals.Lines.Any(line => line.Contains(nameof(WGBankLedgerKind.Reward)) && line.Contains("1805")),
+                $"The report should total the rewards: {string.Join("; ", totals.Lines)}");
+        });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Rows the dump can't write are kept past the end of their round and written once it can.</summary>
+    [Test]
+    public async Task DumpKeepsRowsItCouldNotWrite()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var ledger = server.System<WGBankLedgerSystem>();
+        var dump = server.System<WGEconomyDumpSystem>();
+        var files = server.ResolveDependency<IResourceManager>().UserData;
+        var finish = typeof(WGEconomyDumpSystem).GetMethod("Finish", BindingFlags.NonPublic | BindingFlags.Instance)!;
+
+        // The failed writes are logged as errors.
+        var failureLevel = pair.ServerLogHandler.FailureLevel;
+        pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(WGEconomyCVars.DumpEnabled, true);
+            ledger.Record(pair.Player!.UserId.UserId, 0, 1, 1);
+            dump.Flush();
+
+            // A folder in the file's place refuses the write.
+            var path = WGEconomyDumpSystem.RoundFolder(dump.Report().Round) / "bank.jsonl";
+            files.Delete(path);
+            files.CreateDir(path);
+            ledger.Record(pair.Player!.UserId.UserId, 0, 123456, 123457);
+            finish.Invoke(dump, null);
+
+            files.Delete(path);
+            dump.Flush();
+            Assert.That(files.ReadAllText(path), Does.Contain("123456"));
+        });
+        pair.ServerLogHandler.FailureLevel = failureLevel;
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A server shell that keeps what is printed.</summary>
+    private sealed class RecordingShell(IConsoleHost host) : IConsoleShell
+    {
+        public readonly List<string> Lines = new();
+        public readonly List<string> Errors = new();
+
+        public IConsoleHost ConsoleHost => host;
+        public bool IsLocal => true;
+        public bool IsServer => true;
+        public ICommonSession? Player => null;
+
+        public void ExecuteCommand(string command) => host.ExecuteCommand(null, command);
+        public void RemoteExecuteCommand(string command) { }
+        public void WriteLine(string text) => Lines.Add(text);
+        public void WriteLine(FormattedMessage message) => Lines.Add(message.ToString());
+        public void WriteError(string text) => Errors.Add(text);
+        public void Clear() { }
     }
 }

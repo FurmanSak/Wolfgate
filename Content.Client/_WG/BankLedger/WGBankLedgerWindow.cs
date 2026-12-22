@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using System.Numerics;
 using Content.Client._WG.PdaUi;
 using Content.Shared._WG.BankLedger;
@@ -98,7 +99,7 @@ public sealed class WGBankLedgerWindow : PdaOsWindow
         foreach (var entry in company)
         {
             var what = Loc.GetString("wg-company-ledger-kind-" + entry.Kind.ToString().ToLowerInvariant());
-            var who = entry.Actor.Length > 0 ? entry.Actor : entry.Note;
+            var who = string.Join(", ", new[] { entry.Actor, entry.Note }.Where(s => s.Length > 0));
             if (who.Length > 0)
                 what = Loc.GetString("wg-bank-ledger-kind-note", ("kind", what), ("note", who));
             _company.Body.AddChild(Row(entry.Time, what, entry.Amount, entry.BalanceAfter));

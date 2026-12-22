@@ -1,15 +1,20 @@
 using System.Linq;
+using System.Threading.Tasks;
 using Content.Server.Administration;
 using Content.Shared.Administration;
 using Robust.Shared.Console;
 
 namespace Content.Server._WG.BankLedger;
 
-/// <summary>Prints a player's bank ledger: the same data as the Player Panel's Bank ledger button (#1347).</summary>
+/// <summary>
+/// Prints a character's newest bank ledger rows, and their company's name, tag and balance (#1347). The Player Panel's
+/// Bank ledger button shows the company in full.
+/// </summary>
 [AdminCommand(AdminFlags.Admin)]
 public sealed partial class WGBankLedgerCommand : LocalizedEntityCommands
 {
     [Dependency] private WGBankLedgerSystem _ledger = default!;
+    [Dependency] private ILogManager _log = default!;
     [Dependency] private IPlayerLocator _locator = default!;
 
     public override string Command => "bankledger";
@@ -24,6 +29,20 @@ public sealed partial class WGBankLedgerCommand : LocalizedEntityCommands
             return;
         }
 
+        // Nothing above an async void catches for it.
+        try
+        {
+            await Print(shell, args);
+        }
+        catch (Exception e)
+        {
+            _log.GetSawmill("wg.bank_ledger").Error($"bankledger {args[0]} failed: {e}");
+            shell.WriteError(Loc.GetString("cmd-bankledger-failed", ("player", args[0])));
+        }
+    }
+
+    private async Task Print(IConsoleShell shell, string[] args)
+    {
         var located = await _locator.LookupIdByNameOrIdAsync(args[0]);
         if (located == null)
         {
