@@ -14,7 +14,7 @@ public static class WGEconomySchema
         `round_seconds` counts from the round's start. Files are UTF-8; field names are snake_case.
 
         Players are anonymous unless the server sets `wg.economy.dump_names`. While it is off, `username`, `character`,
-        `actor` and company `note` are empty, and `user_id` is a random id that stands for one player within one round.
+        `actor` and `note` are empty, and `user_id` is a random id that stands for one player within one round.
 
         ## Files
 

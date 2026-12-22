@@ -89,10 +89,11 @@ public sealed class WGEconomyToolsTest
         var nameless = resources.UserData.ReadAllText(WGEconomyDumpSystem.RoundFolder(report.Round) / "bank.jsonl")
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Select(line => JsonDocument.Parse(line).RootElement)
-            .Single(line => line.GetProperty("note").GetString() == "Nameless Bounty");
+            .Single(line => line.GetProperty("amount").GetInt64() == 5);
         Assert.Multiple(() =>
         {
             Assert.That(nameless.GetProperty("username").GetString(), Is.Empty);
+            Assert.That(nameless.GetProperty("note").GetString(), Is.Empty);
             Assert.That(nameless.GetProperty("character").GetString(), Is.Empty);
             Assert.That(nameless.GetProperty("user_id").GetGuid(), Is.Not.EqualTo(session.UserId.UserId));
         });

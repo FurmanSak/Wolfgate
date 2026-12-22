@@ -11,8 +11,8 @@ public sealed class WGEconomyCVars
         CVarDef.Create("wg.economy.dump_enabled", false, CVar.SERVERONLY);
 
     /// <summary>
-    /// Whether the dump holds usernames, account ids and character names. Off, each player has a random id that lasts one
-    /// round. Company names are kept either way.
+    /// Whether the dump holds usernames, account ids, character names and notes, which can name people. Off, each player has a
+    /// random id that lasts one round. Company names are kept either way.
     /// </summary>
     public static readonly CVarDef<bool> DumpNames =
         CVarDef.Create("wg.economy.dump_names", false, CVar.SERVERONLY);

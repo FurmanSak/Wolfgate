@@ -142,10 +142,11 @@ public sealed partial class WGEconomyDumpSystem : EntitySystem
             character.Out -= write.Amount;
         Count(_kinds, write.Kind, write.Amount);
 
+        // A note can name someone too, such as the player a warrant was paid for.
         var names = _cfg.GetCVar(WGEconomyCVars.DumpNames);
         AppendLine(_bankLines, new WGEconomyBankLine(write.Time, RoundSeconds(), _round, names ? write.UserId : Alias(write.UserId),
             names ? character.Username : string.Empty, write.Slot, names ? character.Character : string.Empty, write.Kind,
-            write.Note, write.Amount, write.BalanceAfter));
+            names ? write.Note : string.Empty, write.Amount, write.BalanceAfter));
         CheckIncome(key, character, write.Kind, write.Amount);
     }
 
