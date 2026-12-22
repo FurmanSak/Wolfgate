@@ -112,7 +112,14 @@ No row is lost, doubled or given to another character:
   - the withdrawal buys the ship
   - the deposit is a ship sale
 - [`Content.Server/Cargo/Systems/CargoSystem.Orders.cs`](../../Cargo/Systems/CargoSystem.Orders.cs): the ledger says this was a cargo order
-- [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs): a new character in the slot starts with an empty ledger
+- [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs)
+  - what was bought and sold back, for the ledger once it is saved
+  - the cached profile carries these, and those of a save that failed
+  - undone with the rest of the edit
+  - the balance they led to is saved now
+  - a new character in the slot starts with an empty ledger
+  - the character that stays keeps its waiting rows
+  - what was never saved is gone with the cached profile
 - [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs): one ledger row for the loadout's charge
 - [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../VendingMachines/VendingMachineSystem.cs): the ledger names the vending machine
 
