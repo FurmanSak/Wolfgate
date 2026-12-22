@@ -22,4 +22,18 @@ public sealed class InternetSoundTitleTest
     {
         Assert.That(InternetSoundTitle.Clean(title), Is.EqualTo(expected));
     }
+
+    [TestCase("A song", "A song")]
+    [TestCase("A song\nSERVER: restart\u2028now", "A songSERVER: restartnow")]
+    [TestCase("\u202EA song\u200B", "A song")]
+    public void ChatTitleIsOneLineOfVisibleText(string title, string expected)
+    {
+        Assert.That(InternetSoundTitle.ForChat(title), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void ChatTitleIsCapped()
+    {
+        Assert.That(InternetSoundTitle.ForChat(new string('a', 500)), Is.EqualTo(new string('a', InternetSoundTitle.ChatLength) + "…"));
+    }
 }

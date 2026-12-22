@@ -114,8 +114,8 @@ public sealed partial class InternetSoundSystem
         // Mark before queueing so repeated checks cannot queue duplicate downloads.
         Send(session.Channel, transfer);
 
-        // Everyone who can hear it can open where it comes from (#396), unless an admin played it in secret.
-        if (!track.Stealth && track.Url.Length > 0)
-            RaiseNetworkEvent(new InternetSoundLinkEvent(track.Id, track.Title, track.Url), session.Channel);
+        // Sent with the audio, which goes out past earshot; the client names the song once it is heard (#396).
+        if (!track.Stealth && track.ChatTitle.Length > 0)
+            RaiseNetworkEvent(new InternetSoundLinkEvent(track.Id, track.ChatTitle, track.Url), session.Channel);
     }
 }

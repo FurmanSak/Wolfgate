@@ -3,7 +3,8 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._WG.Audio.InternetSound;
 
 /// <summary>
-/// Tells a listener where the song they are hearing comes from, so they can open it (#396). Not sent for stealth plays.
+/// Names a song on its way to a client, with a link to it, or an empty one when its site isn't on the server's list
+/// (#396). The client shows it once the player hears the song. Not sent for stealth plays.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class InternetSoundLinkEvent(int id, string title, string url) : EntityEventArgs

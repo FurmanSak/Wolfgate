@@ -1,3 +1,4 @@
+using Content.Client._WG.ShipPa;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._WG.Audio.InternetSound;
 using Content.Shared.Chat;
@@ -7,20 +8,54 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.Audio.InternetSound;
 
 /// <summary>
-/// Puts a line in chat for each song the player starts hearing, with a link to where it comes from (#396). The link
-/// runs <see cref="InternetSoundLinkCommand"/>, which opens only a link the server sent, after asking.
+/// Puts a line in chat for each song once the player hears it, with a link to where it comes from if the server gave
+/// one (#396). The link runs <see cref="InternetSoundLinkCommand"/>, which opens only a link the server sent, after asking.
 /// </summary>
-public sealed class InternetSoundLinkSystem : EntitySystem
+public sealed partial class InternetSoundLinkSystem : EntitySystem
 {
     [Dependency] private IUserInterfaceManager _ui = default!;
+    [Dependency] private InternetSoundSystem _sounds = default!;
+    [Dependency] private InternetSoundSourceSystem _sources = default!;
+    [Dependency] private ShipPaMeshSystem _pa = default!;
 
-    /// <summary>Links the server has sent this round, by song.</summary>
+    private const float CheckInterval = 0.5f;
+
+    /// <summary>Links the player has been shown, by song.</summary>
     private readonly Dictionary<int, (string Title, string Url)> _links = new();
+
+    /// <summary>Songs on their way or out of earshot, so not named in chat yet.</summary>
+    private readonly Dictionary<int, InternetSoundLinkEvent> _unheard = new();
+
+    private float _untilCheck;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeNetworkEvent<InternetSoundLinkEvent>(OnLink);
+        SubscribeNetworkEvent<InternetSoundStopEvent>(ev => Forget(ev.Id));
+        SubscribeNetworkEvent<InternetSoundReleaseEvent>(ev => Forget(ev.Id));
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        if (_unheard.Count == 0)
+            return;
+
+        _untilCheck -= frameTime;
+        if (_untilCheck > 0f)
+            return;
+
+        _untilCheck = CheckInterval;
+        foreach (var ev in new List<InternetSoundLinkEvent>(_unheard.Values))
+        {
+            if (!IsHeard(ev.Id))
+                continue;
+
+            _unheard.Remove(ev.Id);
+            Show(ev);
+        }
     }
 
     /// <summary>The link the server sent for a song, if any.</summary>
@@ -60,26 +95,46 @@ public sealed class InternetSoundLinkSystem : EntitySystem
         if (at >= 0)
             authority = authority.Substring(at + 1);
 
-        var colon = authority.IndexOf(':');
+        // An IPv6 address has colons of its own, inside brackets.
+        var bracket = authority.LastIndexOf(']');
+        var colon = authority.IndexOf(':', bracket + 1);
         var host = colon < 0 ? authority : authority.Substring(0, colon);
         return host.Length == 0 ? null : host;
     }
 
     private void OnLink(InternetSoundLinkEvent ev)
     {
-        if (HttpsHost(ev.Url) == null)
-            return;
+        _unheard.TryAdd(ev.Id, ev);
+    }
 
-        var first = _links.TryAdd(ev.Id, (ev.Title, ev.Url));
-        if (!first)
-            return;
+    /// <summary>Drops a stopped song the player never heard, or every one of them for id 0.</summary>
+    private void Forget(int id)
+    {
+        if (id == 0)
+            _unheard.Clear();
+        else
+            _unheard.Remove(id);
+    }
 
-        var title = FormattedMessage.EscapeText(ev.Title);
-        var open = FormattedMessage.EscapeText(Loc.GetString("wg-internet-sound-link-open"));
-        var line = Loc.GetString("wg-internet-sound-link-line", ("title", title))
-                   + $" [cmdlink=\"{open}\" command=\"{InternetSoundLinkCommand.Name} {ev.Id}\"]";
+    /// <summary>Whether the song reaches the player now, from the radio, an item or a ship's PA.</summary>
+    private bool IsHeard(int id)
+    {
+        return _sounds.IsGlobalAudible(id)
+               || _sources.AnyAudible(id)
+               || _pa.IsAudible(InternetSoundResources.PathFor(id));
+    }
+
+    private void Show(InternetSoundLinkEvent ev)
+    {
+        var line = Loc.GetString("wg-internet-sound-link-line", ("title", FormattedMessage.EscapeText(ev.Title)));
+        if (HttpsHost(ev.Url) != null)
+        {
+            _links[ev.Id] = (ev.Title, ev.Url);
+            var open = FormattedMessage.EscapeText(Loc.GetString("wg-internet-sound-link-open"));
+            line += $" [cmdlink=\"{open}\" command=\"{InternetSoundLinkCommand.Name} {ev.Id}\"]";
+        }
 
         _ui.GetUIController<ChatUIController>()
-            .ProcessChatMessage(new ChatMessage(ChatChannel.Server, ev.Title, line, NetEntity.Invalid, null), speechBubble: false);
+            .ProcessChatMessage(new ChatMessage(ChatChannel.Notifications, ev.Title, line, NetEntity.Invalid, null), speechBubble: false);
     }
 }

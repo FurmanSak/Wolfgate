@@ -87,8 +87,8 @@ cmd-internetsoundyoutube-cookies = A YouTube cookie file is set and present.
 cmd-internetsoundyoutube-no-cookies = No YouTube cookie file is set, or it is missing.
 cmd-internetsoundyoutube-reset = YouTube links are no longer paused.
 
-# The link to a playing song (#396).
-wg-internet-sound-link-line = Now playing: { $title }
+# The link to a playing song (#396). The title comes from the song's site, so it stays in quotes.
+wg-internet-sound-link-line = [color=#8fa8b8][italic]You hear a song: "{ $title }"[/italic][/color]
 wg-internet-sound-link-open = Open link
 wg-internet-sound-link-cancel = Cancel
 wg-internet-sound-link-title = Song link
