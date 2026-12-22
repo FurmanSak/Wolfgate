@@ -1,6 +1,7 @@
 wg-round-setup-radio = Crew
 wg-round-setup-radio-channel = Crew · { $crew }
 wg-round-setup-locator-label = SL
+wg-round-setup-locator-label-other = Track
 wg-round-setup-locator-leader = Tracking: { $name }
 wg-round-setup-locator-self = You lead this crew.
 wg-round-setup-locator-down = Down.
@@ -18,4 +19,5 @@ wg-round-setup-track-hint = Click to pick whom to track.
 wg-round-setup-track-verb = Track a faction member
 wg-round-setup-track-title = Track
 wg-round-setup-track-default = Clear (back to the squad leader)
+wg-round-setup-track-stop = Stop tracking
 wg-round-setup-track-none = Nobody you can track is in the round.

@@ -46,7 +46,6 @@ public sealed class WGCrewLocatorHud : PanelContainer
             BackgroundColor = Color.FromHex("#0E1B20CC"), BorderColor = Color.FromHex("#2E4A50"),
             BorderThickness = new Thickness(2), ContentMarginBottomOverride = 1,
         };
-        _label.Text = Loc.GetString("wg-round-setup-locator-label");
         AddChild(_arrow);
         AddChild(_unknown);
         AddChild(_label);
@@ -74,8 +73,13 @@ public sealed class WGCrewLocatorHud : PanelContainer
             WGCrewLeaderStatus.Tracking => null,
             _ => "wg-round-setup-locator-unavailable",
         };
-        var radio = $"{Loc.GetString("wg-round-setup-locator-radio")}\n{Loc.GetString("wg-round-setup-track-hint")}";
-        ToolTip = status == null ? $"{name}\n{radio}" : $"{name}\n{Loc.GetString(status)}\n{radio}";
+        var hint = Loc.GetString("wg-round-setup-track-hint");
+        if (signal.InCrew)
+            hint = $"{Loc.GetString("wg-round-setup-locator-radio")}\n{hint}";
+        ToolTip = status == null ? $"{name}\n{hint}" : $"{name}\n{Loc.GetString(status)}\n{hint}";
+        var label = Loc.GetString(signal.AtLeader ? "wg-round-setup-locator-label" : "wg-round-setup-locator-label-other");
+        if (_label.Text != label)
+            _label.Text = label;
         _arrow.Direction = direction;
         var unknown = direction == null && signal.Status != WGCrewLeaderStatus.Self;
         _arrow.Visible = !unknown;

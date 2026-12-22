@@ -35,6 +35,12 @@ public sealed partial class WGCrewHudSystem : EntitySystem
     private PanelContainer _request = default!;
     private TimeSpan _lastSignal;
     private WGCrewTrackPicker? _picker;
+
+    /// <summary>
+    /// How long a signal is good for. The server repeats an unchanged one only every 3 seconds
+    /// (<c>WGRoundSetupSystem.CrewSignalResend</c>), so this has to be longer.
+    /// </summary>
+    private static readonly TimeSpan SignalLifetime = TimeSpan.FromSeconds(5);
     private Button? _acceptRequest;
     private (int, NetUserId, int?)? _shownRequest;
     private readonly HashSet<(int, NetUserId, int?)> _dismissed = new();
@@ -90,7 +96,7 @@ public sealed partial class WGCrewHudSystem : EntitySystem
         _request.SetWidth = MathF.Min(320, MathF.Max(0, width - 24));
         LayoutContainer.SetPosition(_request, new Vector2(MathF.Max(12, width - _request.SetWidth - 16),
             MathF.Max(12, _ui.PopupRoot.Height - _request.Height - 100)));
-        _locator.Visible = Signal is { Body: not null } signal && _timing.RealTime - _lastSignal < TimeSpan.FromSeconds(2) &&
+        _locator.Visible = Signal is { Body: not null } signal && _timing.RealTime - _lastSignal < SignalLifetime &&
             _states.CurrentState is GameplayState && _players.LocalEntity is { } body && GetNetEntity(body) == signal.Body;
         PlaceLocator();
         if (!_locator.Visible || Signal is not { } current || _players.LocalEntity is not { } player)
@@ -194,7 +200,7 @@ public sealed partial class WGCrewHudSystem : EntitySystem
     private void OnTrackList(WGCrewTrackListEvent ev)
     {
         _picker?.Close();
-        _picker = new WGCrewTrackPicker(ev.Options);
+        _picker = new WGCrewTrackPicker(ev.Options, ev.InCrew);
         _picker.OnChosen += body => RaiseNetworkEvent(new WGCrewTrackSelectEvent(body));
         _picker.OnClose += () => _picker = null;
         _picker.OpenCentered();

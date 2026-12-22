@@ -105,16 +105,18 @@ public sealed partial class WGRoundSetupSystem
             InstallCrewRadio(body);
             SendCrewSignal(player, LeaderSignal(lobby, player, body));
         }
+
         // A faction member with no crew gets a signal only once they have picked someone to track.
-        foreach (var player in _players.Sessions)
+        foreach (var user in _trackTargets.Keys.ToArray())
         {
-            if (player.Status != SessionStatus.InGame || player.AttachedEntity is not { } body || bodies.Contains(body)
+            if (!_players.TryGetSessionById(user, out var player) || player.Status != SessionStatus.InGame
+                || player.AttachedEntity is not { } body || bodies.Contains(body)
                 || CrewForBody(body) != null || TrackFaction(body) is not { } faction
-                || ChosenTarget(player.UserId, body) is not { } target)
+                || ChosenTarget(user, body) is not { } target)
                 continue;
 
-            recipients.Add(player.UserId);
-            SendCrewSignal(player, TrackSignal(body, faction, target, Name(target)));
+            recipients.Add(user);
+            SendCrewSignal(player, TrackSignal(body, faction, target, Name(target), inCrew: false));
         }
 
         foreach (var body in _crewRadios.Except(bodies).ToArray())
@@ -145,7 +147,7 @@ public sealed partial class WGRoundSetupSystem
     private static bool SameCrewSignal(WGCrewSignalEvent a, WGCrewSignalEvent b)
     {
         if (a.Body != b.Body || a.Status != b.Status || a.Crew != b.Crew || a.Leader != b.Leader
-            || a.Offset.HasValue != b.Offset.HasValue)
+            || a.AtLeader != b.AtLeader || a.InCrew != b.InCrew || a.Offset.HasValue != b.Offset.HasValue)
             return false;
 
         if ((a.Origin - b.Origin).Length() > CrewSignalDrift)
@@ -155,20 +157,20 @@ public sealed partial class WGRoundSetupSystem
     }
 
     /// <summary>
-    /// A crew member's signal: toward whoever they picked, else the leader, and only while the target's suit sensors
-    /// give coordinates (#1302). The leader sees themselves until they pick someone.
+    /// A crew member's signal: toward whoever they picked, else the leader (#1302). The leader is always tracked, anyone
+    /// else only while their suit sensors give coordinates. The leader sees themselves until they pick someone.
     /// </summary>
     private WGCrewSignalEvent LeaderSignal(Lobby lobby, ICommonSession player, EntityUid body)
     {
-        if (ChosenTarget(player.UserId, body) is { } chosen)
+        var leader = lobby.Members[lobby.Host];
+        if (ChosenTarget(player.UserId, body) is { } chosen && chosen != leader.Body)
             return TrackSignal(body, CrewName(lobby), chosen, Name(chosen));
 
-        var leader = lobby.Members[lobby.Host];
         if (player.UserId != lobby.Host)
-            return TrackSignal(body, CrewName(lobby), leader.Body, leader.Name);
+            return TrackSignal(body, CrewName(lobby), leader.Body, leader.Name, atLeader: true);
 
         return new WGCrewSignalEvent(GetNetEntity(body), CrewName(lobby), leader.Name, WGCrewLeaderStatus.Self,
-            _crewTransform.GetWorldPosition(body));
+            _crewTransform.GetWorldPosition(body), atLeader: true);
     }
 
     private void InstallCrewRadio(EntityUid body)

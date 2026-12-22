@@ -17,7 +17,8 @@ namespace Content.Server._WG.RoundSetup;
 /// <summary>
 /// The crew tracker's target (#1302). A crew member may point it at any crewmate; a member of a regular faction may
 /// point it at any member of that faction, with or without a crew. Vagrants, TSF contractors, PDV freemen and
-/// the Underground track only their own crew. It points only while the target's suit sensors give coordinates.
+/// the Underground track only their own crew. It always points at the crew's leader, and at anyone else only while
+/// their suit sensors give coordinates.
 /// </summary>
 public sealed partial class WGRoundSetupSystem
 {
@@ -34,6 +35,11 @@ public sealed partial class WGRoundSetupSystem
 
     /// <summary>Whom each player has pointed their tracker at, when not at its default.</summary>
     private readonly Dictionary<NetUserId, EntityUid> _trackTargets = new();
+
+    private static readonly TimeSpan TrackListCooldown = TimeSpan.FromSeconds(0.5);
+
+    /// <summary>When each player may next ask whom they can track; the answer looks at every player.</summary>
+    private readonly Dictionary<NetUserId, TimeSpan> _nextTrackList = new();
 
     private void InitializeTracking()
     {
@@ -68,9 +74,11 @@ public sealed partial class WGRoundSetupSystem
 
     private void SendTrackList(ICommonSession session)
     {
-        if (session.AttachedEntity is not { } body)
+        if (session.AttachedEntity is not { } body
+            || _nextTrackList.TryGetValue(session.UserId, out var next) && next > _timing.CurTime)
             return;
 
+        _nextTrackList[session.UserId] = _timing.CurTime + TrackListCooldown;
         var options = new List<WGCrewTrackOption>();
         foreach (var target in TrackCandidates(body))
         {
@@ -78,7 +86,7 @@ public sealed partial class WGRoundSetupSystem
         }
 
         options.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
-        RaiseNetworkEvent(new WGCrewTrackListEvent(options), session.Channel);
+        RaiseNetworkEvent(new WGCrewTrackListEvent(options, CrewForBody(body) != null), session.Channel);
     }
 
     private void OnTrackSelect(WGCrewTrackSelectEvent ev, EntitySessionEventArgs args)
@@ -158,21 +166,25 @@ public sealed partial class WGRoundSetupSystem
             && sensor.Mode == SuitSensorMode.SensorCords;
     }
 
-    /// <summary>The signal for a tracker pointed at the target, or "?" when it can't point there.</summary>
-    private WGCrewSignalEvent TrackSignal(EntityUid body, string crew, EntityUid? target, string name)
+    /// <summary>
+    /// The signal for a tracker pointed at the target, or "?" when it can't point there. The crew's leader is tracked
+    /// whatever their suit sensors are set to.
+    /// </summary>
+    private WGCrewSignalEvent TrackSignal(EntityUid body, string crew, EntityUid? target, string name, bool atLeader = false,
+        bool inCrew = true)
     {
         var origin = _crewTransform.GetWorldPosition(body);
-        if (target is not { } tracked || TerminatingOrDeleted(tracked) || !SensorsGiveCoordinates(tracked))
-            return new WGCrewSignalEvent(GetNetEntity(body), crew, name, WGCrewLeaderStatus.Unavailable, origin);
+        if (target is not { } tracked || TerminatingOrDeleted(tracked) || !atLeader && !SensorsGiveCoordinates(tracked))
+            return new WGCrewSignalEvent(GetNetEntity(body), crew, name, WGCrewLeaderStatus.Unavailable, origin, null, atLeader, inCrew);
 
         if (Transform(body).MapID != Transform(tracked).MapID)
-            return new WGCrewSignalEvent(GetNetEntity(body), crew, name, WGCrewLeaderStatus.Elsewhere, origin);
+            return new WGCrewSignalEvent(GetNetEntity(body), crew, name, WGCrewLeaderStatus.Elsewhere, origin, null, atLeader, inCrew);
 
         var status = TryComp<MobStateComponent>(tracked, out var state) && state.CurrentState == MobState.Dead
             ? WGCrewLeaderStatus.Down
             : WGCrewLeaderStatus.Tracking;
         return new WGCrewSignalEvent(GetNetEntity(body), crew, name, status, origin,
-            _crewTransform.GetWorldPosition(tracked) - origin);
+            _crewTransform.GetWorldPosition(tracked) - origin, atLeader, inCrew);
     }
 
     /// <summary>The target a player has chosen, if they still may track it.</summary>

@@ -31,8 +31,8 @@ public sealed class WGCrewTrackFactionTest
 
         await server.WaitAssertion(() =>
         {
-            var first = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var second = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var first = entMan.SpawnAtPosition("MobHuman", map.GridCoords);
+            var second = entMan.SpawnAtPosition("MobHuman", map.GridCoords);
             entMan.EnsureComponent<CompanyComponent>(first).CompanyName = tracker;
             entMan.EnsureComponent<CompanyComponent>(second).CompanyName = target;
 

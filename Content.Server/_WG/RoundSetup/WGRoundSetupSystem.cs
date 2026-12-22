@@ -137,6 +137,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
     {
         _lobbies.Clear();
         _trackTargets.Clear();
+        _nextTrackList.Clear();
         _postingCooldowns.Clear();
         SyncCrewSignals();
         SyncCrewShips();

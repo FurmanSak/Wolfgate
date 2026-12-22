@@ -10,13 +10,13 @@ public sealed class WGCrewTrackPicker : DefaultWindow
     /// <summary>Raised with the picked body, or null to go back to the tracker's default.</summary>
     public event Action<NetEntity?>? OnChosen;
 
-    public WGCrewTrackPicker(List<WGCrewTrackOption> options)
+    public WGCrewTrackPicker(List<WGCrewTrackOption> options, bool inCrew)
     {
         Title = Loc.GetString("wg-round-setup-track-title");
         MinSize = new System.Numerics.Vector2(260, 200);
 
         var list = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
-        var reset = new Button { Text = Loc.GetString("wg-round-setup-track-default") };
+        var reset = new Button { Text = Loc.GetString(inCrew ? "wg-round-setup-track-default" : "wg-round-setup-track-stop") };
         reset.OnPressed += _ => Choose(null);
         list.AddChild(reset);
 
