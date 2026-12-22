@@ -102,6 +102,7 @@ server waits up to 5 s for the last batch.
   - the withdrawal buys the ship
   - the deposit is a ship sale
 - [`Content.Server/Cargo/Systems/CargoSystem.Orders.cs`](../../Cargo/Systems/CargoSystem.Orders.cs): the ledger says this was a cargo order
+- [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs): a new character in the slot starts with an empty ledger
 - [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs): one ledger row for the loadout's charge
 - [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../VendingMachines/VendingMachineSystem.cs): the ledger names the vending machine
 
