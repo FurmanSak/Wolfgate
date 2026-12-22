@@ -9,6 +9,7 @@ using Content.Shared._NF.Bank;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ScratchTickets;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
@@ -114,10 +115,13 @@ public sealed partial class WGScratchTicketSystem : EntitySystem
 
     /// <summary>
     /// A ticket that has been looked at no longer stacks: putting it back in a pile would swap a known ticket for a
-    /// fresh one.
+    /// fresh one. It still sells for what one ticket in a pile does.
     /// </summary>
     private void Unstack(EntityUid uid)
     {
+        if (TryComp<StackPriceComponent>(uid, out var each) && TryComp<StaticPriceComponent>(uid, out var price))
+            price.Price = each.Price;
+
         RemComp<StackComponent>(uid);
     }
 

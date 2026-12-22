@@ -232,7 +232,7 @@ public sealed partial class MinigameSystem : EntitySystem
             {
                 var coords = _trader.GetOutputCoordinates(traderEnt);
                 foreach (var reward in offer.Rewards)
-                    Spawn(reward, coords);
+                    SpawnAttachedTo(reward, coords);
             }
             else
             {

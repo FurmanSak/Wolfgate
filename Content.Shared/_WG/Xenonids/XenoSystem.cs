@@ -1,4 +1,4 @@
-using Content.Shared._WG.Xenonids;
+using Content.Shared._Mono.FireControl;
 using Content.Shared._WG.RMCCore.Damage;
 using Content.Shared._WG.Barricades;
 using Content.Shared._WG.RMCCore.Tackle;
@@ -42,6 +42,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Radio;
+using Content.Shared.Shuttles.Components;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
 using Content.Shared.Storage.Components;
@@ -142,6 +143,7 @@ public sealed partial class XenoSystem : EntitySystem
         SubscribeLocalEvent<XenoComponent, PlayerDetachedEvent>(OnXenoPlayerDetached);
 
         SubscribeLocalEvent<XenoRegenComponent, MapInitEvent>(OnXenoRegenMapInit, before: [typeof(SharedXenoPheromonesSystem)]);
+        SubscribeLocalEvent<XenoRegenComponent, DamageChangedEvent>(OnRegenDamageChanged);
         SubscribeLocalEvent<XenoRegenComponent, DamageStateCritBeforeDamageEvent>(OnXenoRegenBeforeCritDamage, before: [typeof(SharedXenoPheromonesSystem)]);
 
         //In XenoSystem.Visuals
@@ -257,7 +259,9 @@ public sealed partial class XenoSystem : EntitySystem
 
         if (HasComp<LatheComponent>(args.Target) ||
             HasComp<CMAutomatedVendorComponent>(args.Target) ||
-            !CanXenoUseConsole(ent, args.Target))
+            HasComp<FireControlConsoleComponent>(args.Target) ||
+            // ShuttleConsoleComponent is server-only, so identify helms by their UI key.
+            TryComp(args.Target, out ActivatableUIComponent? ui) && Equals(ui.Key, ShuttleConsoleUiKey.Key))
         {
             args.Cancel();
         }
@@ -371,13 +375,22 @@ public sealed partial class XenoSystem : EntitySystem
         Dirty(ent);
     }
 
+    private void OnRegenDamageChanged(Entity<XenoRegenComponent> ent, ref DamageChangedEvent args)
+    {
+        if (!args.DamageIncreased)
+            return;
+
+        ent.Comp.HealAfter = _timing.CurTime + ent.Comp.HealingDelay;
+        DirtyField(ent, ent.Comp, nameof(XenoRegenComponent.HealAfter));
+    }
+
     private void OnXenoRegenBeforeCritDamage(Entity<XenoRegenComponent> ent, ref DamageStateCritBeforeDamageEvent args)
     {
         if (!IsOnFire(ent.Owner) && !ent.Comp.HealOffWeeds && !_weeds.IsOnFriendlyWeeds(ent.Owner))
             return;
 
-        //Don't take bleedout damage on fire or on weeds
-        args.Damage.ClampMax(0);
+        // Suppress this tick without mutating the bleedout damage used after leaving weeds.
+        args.Damage = new DamageSpecifier();
     }
 
     private void UpdateXenoSpeedMultiplier(float speed)
@@ -427,12 +440,13 @@ public sealed partial class XenoSystem : EntitySystem
         else
             multiplier = xeno.Comp.StandHealingMultiplier;
 
-        var passiveHeal = threshold.Value / 65 + xeno.Comp.FlatHealing;
+        var scaledHeal = threshold.Value / MathF.Max(1f, xeno.Comp.MaxHealthDivisorHeal);
+        var passiveHeal = scaledHeal + xeno.Comp.FlatHealing;
         var recovery = CompOrNull<XenoRecoveryPheromonesComponent>(xeno)?.Multiplier ?? 0;
         if (!CanHeal(xeno))
             recovery = FixedPoint2.Zero;
 
-        var recoveryHeal = (threshold.Value / 65) * (recovery / 2);
+        var recoveryHeal = scaledHeal * (recovery / 2);
         return (passiveHeal + recoveryHeal) * multiplier / 2;
     }
 
@@ -552,6 +566,7 @@ public sealed partial class XenoSystem : EntitySystem
             xeno.NextRegenTime = time + xeno.RegenCooldown;
             DirtyField(uid, xeno, nameof(XenoRegenComponent.NextRegenTime));
 
+            var affectable = _affectableQuery.CompOrNull(uid);
             if (!xeno.HealOffWeeds)
             {
                 // Engine bug where entities that do not move do not process new contacts for anything newly
@@ -559,7 +574,6 @@ public sealed partial class XenoSystem : EntitySystem
                 if (Transform(uid).Anchored)
                     _weeds.UpdateQueued(uid);
 
-                var affectable = _affectableQuery.CompOrNull(uid);
                 var onWeeds = affectable != null && affectable.OnXenoWeeds && affectable.OnFriendlyWeeds;
 
                 if (affectable == null || !onWeeds)
@@ -578,7 +592,11 @@ public sealed partial class XenoSystem : EntitySystem
             if (heal > FixedPoint2.Zero)
             {
                 var heart = _hiveHeart.GetMultiplier(uid);
-                HealDamage(uid, heal * heart);
+                if (time >= xeno.HealAfter)
+                {
+                    var strength = affectable?.WeedHealingMultiplier ?? 1f;
+                    HealDamage(uid, heal * heart * strength);
+                }
 
                 if (_xenoPlasmaQuery.TryComp(uid, out var plasma))
                 {

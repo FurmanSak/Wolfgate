@@ -92,7 +92,7 @@ public sealed partial class WGShiftEndSystem
         var taxes = new List<(SectorBankAccount Account, int Tax)>();
         var deposit = total;
         if (_proto.TryIndex(AtmProto, out var atm)
-            && atm.TryGetComponent<BankATMComponent>(out var atmComp, EntityManager.ComponentFactory))
+            && atm.TryComp<BankATMComponent>(out var atmComp, EntityManager.ComponentFactory))
         {
             foreach (var (account, coeff) in atmComp.TaxAccounts)
             {
@@ -174,7 +174,7 @@ public sealed partial class WGShiftEndSystem
 
         // Only the sizes the deposit console sells.
         if (!_proto.TryIndex(BoxConsoleProto, out var consoleProto)
-            || !consoleProto.TryGetComponent<SafetyDepositConsoleComponent>(out var console, EntityManager.ComponentFactory)
+            || !consoleProto.TryComp<SafetyDepositConsoleComponent>(out var console, EntityManager.ComponentFactory)
             || box != console.SmallBoxProto && box != console.MediumBoxProto && box != console.LargeBoxProto)
         {
             return;
