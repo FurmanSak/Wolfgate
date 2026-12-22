@@ -7,8 +7,9 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._WG.NanoChat;
 
 /// <summary>
-/// Gives every font picked by a markup font tag the emoji font as a fallback (#982), so ColoTalk messages, and any
-/// copied into game chat, show their emoji instead of boxes. Game chat other than LOOC and OOC strips emoji on the server.
+/// Gives every font picked by a markup font tag the stylesheet's Chinese and symbol fonts and the emoji font as
+/// fallbacks (#982), so ColoTalk messages, and any copied into game chat, show their emoji instead of boxes. Game chat
+/// other than LOOC and OOC strips emoji on the server.
 /// </summary>
 public sealed partial class WGEmojiFontSystem : EntitySystem
 {
@@ -18,6 +19,15 @@ public sealed partial class WGEmojiFontSystem : EntitySystem
 
     /// <summary>The monochrome emoji font that ships with the game.</summary>
     public const string EmojiFont = "/Fonts/NotoEmoji.ttf";
+
+    /// <summary>What the stylesheet's text falls back on, with the emoji font last.</summary>
+    private static readonly string[] Fallbacks =
+    {
+        "/Fonts/NotoSans/NotoSansSC-Regular.ttf",
+        "/Fonts/NotoSans/NotoSansSymbols-Regular.ttf",
+        "/Fonts/NotoSans/NotoSansSymbols2-Regular.ttf",
+        EmojiFont,
+    };
 
     private readonly Dictionary<(string, int), Font> _fonts = new();
     private FontTagHijack? _previous;
@@ -53,7 +63,7 @@ public sealed partial class WGEmojiFontSystem : EntitySystem
 #pragma warning restore CS0618
         }
 
-        var stacked = new StackedFont(new[] { primary, _cache.GetFont(EmojiFont, size) });
+        var stacked = new StackedFont(primary, _cache.GetFont(Fallbacks, size));
         _fonts[(id.Id, size)] = stacked;
         return stacked;
     }
@@ -70,13 +80,6 @@ public sealed partial class WGEmojiFontSystem : EntitySystem
     /// </summary>
     public static Font Stack(IResourceCache cache, int size)
     {
-        return cache.GetFont(new[]
-        {
-            "/Fonts/NotoSans/NotoSans-Regular.ttf",
-            "/Fonts/NotoSans/NotoSansSC-Regular.ttf",
-            "/Fonts/NotoSans/NotoSansSymbols-Regular.ttf",
-            "/Fonts/NotoSans/NotoSansSymbols2-Regular.ttf",
-            EmojiFont,
-        }, size);
+        return new StackedFont(cache.GetFont("/Fonts/NotoSans/NotoSans-Regular.ttf", size), cache.GetFont(Fallbacks, size));
     }
 }

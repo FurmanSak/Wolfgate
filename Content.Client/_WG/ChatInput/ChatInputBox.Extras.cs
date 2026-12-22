@@ -137,6 +137,8 @@ public partial class ChatInputBox
         Input.OnTextChanged += _ => WgUpdateEmojiButton();
         ChannelSelector.OnChannelSelect += _ => WgUpdateEmojiButton();
         ChannelSelector.WgSubtleRequested += () => WgOpenComposer(subtle: true);
+        // The selector picked its first channel before anything listened to it.
+        WgUpdateEmojiButton();
     }
 
     /// <summary>

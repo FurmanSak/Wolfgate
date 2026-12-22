@@ -78,6 +78,9 @@ public sealed class WGEmojiFontTest
                         Assert.That(font.GetCharMetrics(Rune.GetRuneAt(emoji, 0), 1f, fallback: false), Is.Not.Null,
                             $"The {name} lacks {emoji}.");
                     }
+
+                    if (name != "emoji font")
+                        Assert.That(font.GetCharMetrics(new Rune('你'), 1f, fallback: false), Is.Not.Null, $"The {name} lacks Chinese.");
                 }
             });
 

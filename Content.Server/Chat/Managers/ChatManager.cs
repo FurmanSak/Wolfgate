@@ -267,7 +267,7 @@ internal sealed partial class ChatManager : IChatManager
         if (type != OOCChatType.OOC)
         {
             message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message);
-            if (message.Length == 0)
+            if (string.IsNullOrWhiteSpace(message))
                 return;
         }
         // WOLFGATE END
