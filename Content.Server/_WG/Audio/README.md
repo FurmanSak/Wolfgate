@@ -49,11 +49,12 @@ command behind the chat link opens only a link the server sent.
 
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundDownloader.cs`](InternetSound/InternetSoundDownloader.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundDownloadProxy.cs`](InternetSound/InternetSoundDownloadProxy.cs)
+- [`Content.Server/_WG/Audio/InternetSound/InternetSoundLinkHosts.cs`](InternetSound/InternetSoundLinkHosts.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundSystem.Audience.cs`](InternetSound/InternetSoundSystem.Audience.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundSystem.cs`](InternetSound/InternetSoundSystem.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundSystem.Source.cs`](InternetSound/InternetSoundSystem.Source.cs)
-- [`Content.Server/_WG/Audio/InternetSound/InternetSoundTitle.cs`](InternetSound/InternetSoundTitle.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundSystem.YouTube.cs`](InternetSound/InternetSoundSystem.YouTube.cs)
+- [`Content.Server/_WG/Audio/InternetSound/InternetSoundTitle.cs`](InternetSound/InternetSoundTitle.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundTransfer.cs`](InternetSound/InternetSoundTransfer.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundYouTubeCommand.cs`](InternetSound/InternetSoundYouTubeCommand.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundYouTubeGuard.cs`](InternetSound/InternetSoundYouTubeGuard.cs)
@@ -94,6 +95,7 @@ command behind the chat link opens only a link the server sent.
 
 - [`Content.Tests/_WG/Audio/InternetSoundDownloadProxyTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundDownloadProxyTest.cs)
 - [`Content.Tests/_WG/Audio/InternetSoundHttpsTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundHttpsTest.cs)
+- [`Content.Tests/_WG/Audio/InternetSoundLinkHostsTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundLinkHostsTest.cs)
 - [`Content.Tests/_WG/Audio/InternetSoundResourcesTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundResourcesTest.cs)
 - [`Content.Tests/_WG/Audio/InternetSoundSandboxTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundSandboxTest.cs)
 - [`Content.Tests/_WG/Audio/InternetSoundTitleTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundTitleTest.cs)
