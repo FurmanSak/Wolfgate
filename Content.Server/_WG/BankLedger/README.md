@@ -46,7 +46,7 @@ No row is lost, doubled or given to another character:
 - **Round dump** (`WGEconomyDumpSystem`), off unless `wg.economy.dump_enabled` is set: every bank and company change of a round goes to
   `data/wg_economy/round-<id>/` as `bank.jsonl` and `company.jsonl` (one JSON object per line, appended every 10 s),
   with `meta.json` and, at round end, `summary.json`. A batch that can't be written is tried again, after its round too, and
-  what a failed write left in the file is cut off first. `data/wg_economy/SCHEMA.md` describes every field for staff tools
+  what a failed write left in the file is cut off first. Turning the dump off writes the rows recorded until then. `data/wg_economy/SCHEMA.md` describes every field for staff tools
   and agents. Players are a random id that lasts one round; `wg.economy.dump_names` (off) writes real usernames, user
   ids, character names and notes instead. `wg.economy.dump_rounds` (200) sets how many rounds are kept.
 

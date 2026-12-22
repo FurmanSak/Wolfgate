@@ -167,6 +167,14 @@ public sealed class WGEconomyToolsTest
             files.Delete(path);
             dump.Flush();
             Assert.That(files.ReadAllText(path), Does.Contain("123456"));
+
+            // Rows still waiting when the dump is turned off are written, and later ones aren't.
+            ledger.Record(pair.Player!.UserId.UserId, 0, 234567, 358024);
+            path = WGEconomyDumpSystem.RoundFolder(dump.Report().Round) / "bank.jsonl";
+            server.CfgMan.SetCVar(WGEconomyCVars.DumpEnabled, false);
+            ledger.Record(pair.Player!.UserId.UserId, 0, 345678, 703702);
+            dump.Flush();
+            Assert.That(files.ReadAllText(path), Does.Contain("\"amount\":234567").And.Not.Contain("\"amount\":345678"));
         });
         pair.ServerLogHandler.FailureLevel = failureLevel;
 

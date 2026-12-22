@@ -90,11 +90,17 @@ public sealed partial class WGEconomyDumpSystem : EntitySystem
         Subs.CVar(_cfg, WGEconomyCVars.DumpEnabled, OnDumpEnabled, true);
     }
 
-    /// <summary>Prepares the folder once the dump is on, and starts on the round in progress if there is one.</summary>
+    /// <summary>
+    /// Prepares the folder once the dump is on, and starts on the round in progress if there is one. Turned off, it
+    /// writes the rows recorded until then.
+    /// </summary>
     private void OnDumpEnabled(bool enabled)
     {
         if (!enabled)
+        {
+            WriteRows();
             return;
+        }
 
         Try(() =>
         {
@@ -254,6 +260,11 @@ public sealed partial class WGEconomyDumpSystem : EntitySystem
             return;
         }
 
+        WriteRows();
+    }
+
+    private void WriteRows()
+    {
         _late.RemoveAll(late => Append(late.Path, late.Text));
         if (Append(BankFile, _bankLines.ToString()))
             _bankLines.Clear();
