@@ -110,8 +110,8 @@ plastitanium wall in place with its durasteel wall (ShipArmor module), at 1,000 
 plastitanium units per wall at a mobile drydock (about 20 plastitanium sheets for a Luda). It is the only way to get durasteel. Each swap is recorded in the
 ship's repair snapshot, so the ship repair tool and drydock repairs rebuild durasteel, with no refit charge.
 
-A refit buys the next tier any unit falls short of, for every unit of the line, and is recorded once its job finishes
-with nothing skipped. Clicking a mark lamp on the console picks a higher tier instead: the cost line and the key follow
+A refit buys the next tier any unit falls short of, for every unit of the line, and is recorded once its job finishes.
+If the cranes skipped something, the ship owns the highest tier every unit reaches. Clicking a mark lamp on the console picks a higher tier instead: the cost line and the key follow
 the pick, and the job takes every unit straight to it, paying each tier's step on the way. The console state lists each
 buyable tier's price, bill and parts (`WGDrydockUpgradeEntry.Steps`), and the upgrade message and a booking carry the
 tier, 0 meaning the next. A repair then brings each owned line back to tier, rebuilt machines included: units the ship paid

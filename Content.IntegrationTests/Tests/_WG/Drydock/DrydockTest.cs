@@ -1365,6 +1365,70 @@ public sealed class DrydockTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A jump of several tiers that skips a thruster still leaves the ship owning the highest tier they all reach.</summary>
+    [Test]
+    public async Task SkippedPartKeepsTiersReached()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var drydock = server.System<WGDrydockSystem>();
+        var refits = server.System<WGShipRefitSystem>();
+        var thrusterRefit = server.ResolveDependency<IPrototypeManager>().Index(ThrusterRefit);
+        const int target = 2;
+
+        EntityUid console = default, ship = default;
+        WGDrydockJobComponent job = default!;
+
+        await server.WaitAssertion(() =>
+        {
+            EntityUid station;
+            (station, console, _) = LoadDrydock(pair, map.MapId);
+            foreach (var (crane, _) in Cranes(pair, station, "South"))
+            {
+                em.RemoveComponent<PowerConsumerComponent>(crane);
+            }
+
+            ship = CreateShip(pair, map.MapId);
+            SetFloor(pair, ship, 5);
+            var near = SpawnAnchored(pair, ship, "Thruster", new Vector2i(0, 1));
+            var far = SpawnAnchored(pair, ship, "Thruster", new Vector2i(2, 1));
+            refits.Apply(thrusterRefit, far, 1);
+
+            WGDrydockWorkItem Item(EntityUid thruster, Vector2 pos) => new()
+            {
+                Kind = WGDrydockWorkKind.Upgrade,
+                Target = thruster,
+                Upgrade = ThrusterRefit.Id,
+                Tier = target,
+                Cost = 1000,
+                LocalPos = pos,
+            };
+
+            // The second item's place is far outside every crane's reach, so it is skipped.
+            var items = new List<WGDrydockWorkItem>
+            {
+                Item(near, em.GetComponent<TransformComponent>(near).LocalPosition),
+                Item(far, new Vector2(2.5f, 200f)),
+            };
+            drydock.StartJob(console, em.GetComponent<WGDrydockConsoleComponent>(console), ship, null, items, 0);
+            job = em.GetComponent<WGDrydockJobComponent>(console);
+        });
+
+        await RunJob(pair, console, 240);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGDrydockJobComponent>(console), Is.False, "The refit should finish.");
+            Assert.That(job.Skipped, Is.EqualTo(1), "The far thruster should be skipped.");
+            Assert.That(refits.GetRefit(ship, ThrusterRefit.Id), Is.EqualTo((1, 2)),
+                "The ship should own the tier both thrusters reach, covering both.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A parked ship that drifts under its cranes keeps each working crane's targets on its item.</summary>
     [Test]
     public async Task CraneFollowsItemWhenShipDrifts()
