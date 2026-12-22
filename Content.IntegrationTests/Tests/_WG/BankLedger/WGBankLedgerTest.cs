@@ -61,6 +61,48 @@ public sealed class WGBankLedgerTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A row waits for a character that isn't saved yet, and a deleted character's rows are dropped.</summary>
+    [Test]
+    public async Task RowsWaitForTheirCharacterAndGoWithIt()
+    {
+        const int slot = 9;
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var ledger = server.System<WGBankLedgerSystem>();
+        var prefs = server.ResolveDependency<IServerPreferencesManager>();
+        var db = server.ResolveDependency<IServerDbManager>();
+        var user = pair.Player!.UserId;
+        Task flush = Task.CompletedTask;
+
+        await server.WaitPost(() =>
+        {
+            ledger.Record(user.UserId, slot, -50, 950, (WGBankLedgerKind.Cyberware, "Test Arm"));
+            flush = ledger.FlushAsync();
+        });
+        await flush;
+        Assert.That(await db.GetBankLedgerAsync(user.UserId, slot, 5), Is.Empty, "No character is in the slot yet.");
+
+        await db.SaveCharacterSlotAsync(user, prefs.GetPreferences(user).SelectedCharacter, slot);
+        await server.WaitPost(() => flush = ledger.FlushAsync());
+        await flush;
+        var rows = await db.GetBankLedgerAsync(user.UserId, slot, 5);
+        Assert.That(rows, Has.Count.EqualTo(1), "The row should be written once its character is saved.");
+        Assert.That(rows[0].Note, Is.EqualTo("Test Arm"));
+
+        await server.WaitPost(() =>
+        {
+            ledger.Record(user.UserId, slot, 10, 960);
+            ledger.Forget(user.UserId, slot);
+            flush = ledger.FlushAsync();
+        });
+        await flush;
+        Assert.That(await db.GetBankLedgerAsync(user.UserId, slot, 5), Has.Count.EqualTo(1),
+            "A deleted character's waiting rows shouldn't reach the next one in its slot.");
+
+        await db.SaveCharacterSlotAsync(user, null, slot);
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>An offline change records after its database save; it keeps the label open when it started.</summary>
     [Test]
     public async Task OfflineChangeKeepsItsLabel()

@@ -6,8 +6,11 @@ namespace Content.Server.Database;
 
 public partial interface IServerDbManager
 {
-    /// <summary>Writes bank ledger rows and trims each character written to down to its newest <paramref name="keep"/>.</summary>
-    Task AddBankLedgerAsync(IReadOnlyList<WGBankLedgerWrite> rows, int keep, CancellationToken cancel = default);
+    /// <summary>
+    /// Writes bank ledger rows and trims each character written to down to its newest <paramref name="keep"/>. Returns
+    /// the rows whose slot has no saved character, which aren't written.
+    /// </summary>
+    Task<List<WGBankLedgerWrite>> AddBankLedgerAsync(IReadOnlyList<WGBankLedgerWrite> rows, int keep, CancellationToken cancel = default);
 
     /// <summary>The newest bank ledger rows of the character in a player's slot, newest first.</summary>
     Task<List<WolfgateBankLedger>> GetBankLedgerAsync(Guid userId, int slot, int count, CancellationToken cancel = default);
@@ -15,7 +18,7 @@ public partial interface IServerDbManager
 
 public sealed partial class ServerDbManager
 {
-    public Task AddBankLedgerAsync(IReadOnlyList<WGBankLedgerWrite> rows, int keep, CancellationToken cancel = default)
+    public Task<List<WGBankLedgerWrite>> AddBankLedgerAsync(IReadOnlyList<WGBankLedgerWrite> rows, int keep, CancellationToken cancel = default)
     {
         DbWriteOpsMetric.Inc();
         return RunDbCommand(() => _db.AddBankLedgerAsync(rows, keep, cancel));

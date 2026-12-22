@@ -63,6 +63,11 @@ public sealed partial class ServerPreferencesManager
 
             profile = profile.WithBioAugments("", 0, 0);
         }
+        else if (profile.BankBalance != sent.BankBalance)
+        {
+            WgRecordAugment(userId, character, profile.Name, Loc.GetString("wg-bank-ledger-note-bio-order"),
+                profile.BankBalance - sent.BankBalance, profile.BankBalance);
+        }
 
         var storedUnlocks = stored?.AugmentUnlocks ?? new();
         var found = stored?.AugmentFound ?? new();
@@ -183,8 +188,6 @@ public sealed partial class ServerPreferencesManager
             .WithAugments(choices)
             .WithAugmentImplants(implants)
             .WithAugmentSales(new List<ProtoId<WGAugmentPrototype>>());
-        // Bought and sold out of the round, in the character editor, so written now rather than with the next batch.
-        _entityManager.System<WGBankLedgerSystem>().Flush();
         return changed
                || sent.BioOrder.Count != 0
                || sent.AugmentSales.Count != 0

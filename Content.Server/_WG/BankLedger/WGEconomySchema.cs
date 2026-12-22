@@ -13,13 +13,16 @@ public static class WGEconomySchema
         account during that round. Money is in credits (spesos), whole numbers. Times are UTC, ISO 8601.
         `round_seconds` counts from the round's start. Files are UTF-8; field names are snake_case.
 
+        Players are anonymous unless the server sets `wg.economy.dump_names`. While it is off, `username`, `character`,
+        `actor` and company `note` are empty, and `user_id` is a random id that stands for one player within one round.
+
         ## Files
 
         - `meta.json`: `schema_version`, `round`, `map`, `preset`, `started`, `ended` (null while the round runs),
           `duration_seconds`, `peak_players`.
         - `bank.jsonl`: one JSON object per line, one line per change to a character's bank account, in order.
           - `time`, `round_seconds`, `round`
-          - `user_id` (the player's account GUID), `username`, `slot` (character slot), `character` (character name)
+          - `user_id` (the player's account GUID, or their random id for the round), `username`, `slot` (character slot), `character` (character name)
           - `kind`: what the change was for (see below); `note`: a name or detail, often empty
           - `amount`: positive is money in, negative is money out; `balance_after`: the bank balance after it
         - `company.jsonl`: one JSON object per line, one line per change to a company account.

@@ -4,6 +4,7 @@ using Content.Server._WG.Companies;
 using Content.Server.Database;
 using Content.Shared._WG.BankLedger;
 using Content.Shared.GameTicking;
+using Robust.Shared.Asynchronous;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -21,6 +22,7 @@ public sealed partial class WGBankLedgerSystem : EntitySystem
 {
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ITaskManager _tasks = default!;
     [Dependency] private WGCompanySystem _companies = default!;
     [Dependency] private WGEconomyDumpSystem _dump = default!;
 
@@ -33,10 +35,22 @@ public sealed partial class WGBankLedgerSystem : EntitySystem
     private static readonly TimeSpan FlushInterval = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RequestCooldown = TimeSpan.FromSeconds(1);
 
+    /// <summary>
+    /// How long a row waits for its character to be saved. Cyberware is bought while a new character is still being
+    /// written to the database.
+    /// </summary>
+    private static readonly TimeSpan SaveGrace = TimeSpan.FromMinutes(1);
+
+    /// <summary>Longest the server waits at shutdown for the last rows to be written.</summary>
+    private static readonly TimeSpan ShutdownWait = TimeSpan.FromSeconds(5);
+
     private readonly List<WGBankLedgerWrite> _queue = new();
     private readonly Dictionary<(Guid User, int Slot), List<WGBankLedgerRow>> _recent = new();
     private readonly Stack<(WGBankLedgerKind Kind, string Note)> _reasons = new();
     private readonly Dictionary<NetUserId, TimeSpan> _nextRequest = new();
+
+    /// <summary>When a slot's character was last deleted; rows from before it belong to nobody.</summary>
+    private readonly Dictionary<(Guid User, int Slot), DateTime> _forgotten = new();
     private TimeSpan _nextFlush;
 
     public override void Initialize()
@@ -55,7 +69,14 @@ public sealed partial class WGBankLedgerSystem : EntitySystem
     public override void Shutdown()
     {
         base.Shutdown();
-        Flush();
+        try
+        {
+            _tasks.BlockWaitOnTask(Task.WhenAny(FlushAsync(), Task.Delay(ShutdownWait)));
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Could not write the last bank ledger rows at shutdown: {e}");
+        }
     }
 
     public override void Update(float frameTime)
@@ -104,6 +125,19 @@ public sealed partial class WGBankLedgerSystem : EntitySystem
         }
     }
 
+    /// <summary>Drops the rows held for a deleted character, so a new one in its slot doesn't show or get them.</summary>
+    public void Forget(Guid user, int slot)
+    {
+        _queue.RemoveAll(w => w.UserId == user && w.Slot == slot);
+        _recent.Remove((user, slot));
+        _forgotten[(user, slot)] = DateTime.UtcNow;
+    }
+
+    private bool Forgotten((Guid User, int Slot) character, DateTime time)
+    {
+        return _forgotten.TryGetValue(character, out var deleted) && time <= deleted;
+    }
+
     /// <summary>Writes everything queued in one batch, without waiting for it.</summary>
     public void Flush()
     {
@@ -127,7 +161,9 @@ public sealed partial class WGBankLedgerSystem : EntitySystem
     {
         try
         {
-            await _db.AddBankLedgerAsync(rows, Kept);
+            var unsaved = await _db.AddBankLedgerAsync(rows, Kept);
+            var now = DateTime.UtcNow;
+            _queue.InsertRange(0, unsaved.Where(w => now - w.Time < SaveGrace && !Forgotten((w.UserId, w.Slot), w.Time)));
         }
         catch (Exception e)
         {
@@ -155,6 +191,7 @@ public sealed partial class WGBankLedgerSystem : EntitySystem
         if (_recent.TryGetValue(key, out var rows))
             return rows;
 
+        var asked = DateTime.UtcNow;
         List<WolfgateBankLedger> stored;
         try
         {
@@ -165,6 +202,10 @@ public sealed partial class WGBankLedgerSystem : EntitySystem
             Log.Error($"Failed to read the bank ledger of {session.Name}: {e}");
             return null;
         }
+
+        // The character was deleted while the database answered.
+        if (Forgotten(key, asked))
+            return null;
 
         // Rows still waiting to be written are newer than anything stored.
         rows = _queue.Where(w => w.UserId == key.UserId && w.Slot == slot)

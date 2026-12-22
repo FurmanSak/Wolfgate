@@ -8,7 +8,14 @@ public sealed class WGEconomyCVars
 {
     /// <summary>Whether each round's bank and company transactions are written to /wg_economy in the server data folder.</summary>
     public static readonly CVarDef<bool> DumpEnabled =
-        CVarDef.Create("wg.economy.dump_enabled", true, CVar.SERVERONLY);
+        CVarDef.Create("wg.economy.dump_enabled", false, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether the dump holds usernames, account ids and character names. Off, each player has a random id that lasts one
+    /// round. Company names are kept either way.
+    /// </summary>
+    public static readonly CVarDef<bool> DumpNames =
+        CVarDef.Create("wg.economy.dump_names", false, CVar.SERVERONLY);
 
     /// <summary>How many rounds of economy dumps to keep; older round folders are deleted at startup. 0 keeps all.</summary>
     public static readonly CVarDef<int> DumpRounds =

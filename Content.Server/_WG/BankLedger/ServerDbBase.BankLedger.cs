@@ -10,12 +10,14 @@ public abstract partial class ServerDbBase
 {
     /// <summary>
     /// Writes bank ledger rows in one go, each to the character in its player's slot, then keeps only the newest
-    /// <paramref name="keep"/> rows of each character written to. Rows for a slot with no character are dropped.
+    /// <paramref name="keep"/> rows of each character written to. Returns the rows whose slot has no saved character,
+    /// which aren't written.
     /// </summary>
-    public async Task AddBankLedgerAsync(IReadOnlyList<WGBankLedgerWrite> rows, int keep, CancellationToken cancel = default)
+    public async Task<List<WGBankLedgerWrite>> AddBankLedgerAsync(IReadOnlyList<WGBankLedgerWrite> rows, int keep, CancellationToken cancel = default)
     {
+        var unsaved = new List<WGBankLedgerWrite>();
         if (rows.Count == 0)
-            return;
+            return unsaved;
 
         await using var db = await GetDb(cancel);
         var ctx = db.DbContext;
@@ -30,7 +32,10 @@ public abstract partial class ServerDbBase
         foreach (var row in rows)
         {
             if (!ids.TryGetValue((row.UserId, row.Slot), out var profile))
+            {
+                unsaved.Add(row);
                 continue;
+            }
 
             written.Add(profile);
             ctx.WolfgateBankLedger.Add(new WolfgateBankLedger
@@ -57,6 +62,8 @@ public abstract partial class ServerDbBase
             if (cutoff is { } oldest)
                 await ctx.WolfgateBankLedger.Where(l => l.ProfileId == profile && l.Id <= oldest).ExecuteDeleteAsync(cancel);
         }
+
+        return unsaved;
     }
 
     /// <summary>The newest bank ledger rows of the character in a player's slot, newest first.</summary>

@@ -293,6 +293,7 @@ namespace Content.Server.Preferences.Managers
             arr.Remove(slot);
 
             prefsData.Prefs = new PlayerPreferences(arr, nextSlot ?? curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor);
+            _entityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Forget(userId.UserId, slot); // WOLFGATE(BankLedger): a new character in the slot starts with an empty ledger
             _entityManager.System<WGFactionLockSystem>().ForgetSlot(userId, slot); // WOLFGATE(FactionLock): the deleted character's lock goes with it
             var wgUndoDelete = _entityManager.System<Content.Server._WG.Contracts.WGContractSystem>().CharacterDeleted(userId, slot, curPrefs.Characters); // WOLFGATE(Contracts): a deleted character's record is set aside, not inherited by a namesake
 

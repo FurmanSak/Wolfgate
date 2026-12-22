@@ -1,3 +1,4 @@
+#nullable enable
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -33,6 +34,7 @@ public sealed class WGEconomyToolsTest
         await server.WaitPost(() =>
         {
             cfg.SetCVar(WGEconomyCVars.DumpEnabled, true);
+            cfg.SetCVar(WGEconomyCVars.DumpNames, true);
             cfg.SetCVar(WGEconomyCVars.AlertAmount, 1000);
             cfg.SetCVar(WGEconomyCVars.AlertMinutes, 10);
 
@@ -75,6 +77,26 @@ public sealed class WGEconomyToolsTest
             Assert.That(resources.UserData.Exists(WGEconomyDumpSystem.Folder / "SCHEMA.md"));
         });
 
+        // With names off a line has neither a name nor the account's id.
+        await server.WaitPost(() =>
+        {
+            cfg.SetCVar(WGEconomyCVars.DumpNames, false);
+            var preferences = prefs.GetPreferences(session.UserId);
+            using (ledger.Reason(WGBankLedgerKind.Reward, "Nameless Bounty"))
+                bank.TryBankDeposit(session, preferences, (HumanoidCharacterProfile) preferences.SelectedCharacter, 5, out _);
+            dump.Flush();
+        });
+        var nameless = resources.UserData.ReadAllText(WGEconomyDumpSystem.RoundFolder(report.Round) / "bank.jsonl")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => JsonDocument.Parse(line).RootElement)
+            .Single(line => line.GetProperty("note").GetString() == "Nameless Bounty");
+        Assert.Multiple(() =>
+        {
+            Assert.That(nameless.GetProperty("username").GetString(), Is.Empty);
+            Assert.That(nameless.GetProperty("character").GetString(), Is.Empty);
+            Assert.That(nameless.GetProperty("user_id").GetGuid(), Is.Not.EqualTo(session.UserId.UserId));
+        });
+
         // Staff see every stored row of the character.
         Task<WGBankLedgerAdminEvent?> view = null!;
         await server.WaitPost(() => view = ledger.AdminView(session.UserId, null));
@@ -84,7 +106,7 @@ public sealed class WGEconomyToolsTest
         Assert.Multiple(() =>
         {
             Assert.That(result!.Slot, Is.EqualTo(slot));
-            Assert.That(result.Personal.Count(row => row.Kind == WGBankLedgerKind.Reward), Is.EqualTo(3));
+            Assert.That(result.Personal.Count(row => row.Kind == WGBankLedgerKind.Reward), Is.EqualTo(4));
             Assert.That(result.Characters.Any(c => c.Slot == slot));
         });
 

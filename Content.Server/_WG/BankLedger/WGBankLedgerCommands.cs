@@ -7,7 +7,7 @@ namespace Content.Server._WG.BankLedger;
 
 /// <summary>Prints a player's bank ledger: the same data as the Player Panel's Bank ledger button (#1347).</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class WGBankLedgerCommand : LocalizedEntityCommands
+public sealed partial class WGBankLedgerCommand : LocalizedEntityCommands
 {
     [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private IPlayerLocator _locator = default!;
@@ -59,7 +59,7 @@ public sealed class WGBankLedgerCommand : LocalizedEntityCommands
 
 /// <summary>Prints the round's economy so far: money in and out by label, winners and losers, companies, alerts.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class WGEconomyReportCommand : LocalizedEntityCommands
+public sealed partial class WGEconomyReportCommand : LocalizedEntityCommands
 {
     [Dependency] private WGEconomyDumpSystem _dump = default!;
 

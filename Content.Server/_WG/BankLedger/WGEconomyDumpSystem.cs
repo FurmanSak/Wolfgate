@@ -23,10 +23,12 @@ namespace Content.Server._WG.BankLedger;
 
 /// <summary>
 /// Writes every bank and company transaction of a round to <c>/wg_economy/round-N/</c> in the server data folder, as
-/// JSON Lines that staff and their tools can parse, with a summary at round end (#1347). It also keeps the running
+/// JSON Lines that staff and their tools can parse, with a summary at round end (#1347). Off unless
+/// <see cref="WGEconomyCVars.DumpEnabled"/> is set, and without anyone's name or account unless
+/// <see cref="WGEconomyCVars.DumpNames"/> is. It also keeps the running
 /// totals behind <c>economyreport</c> and alerts staff when a character takes in a lot of money quickly.
 /// </summary>
-public sealed class WGEconomyDumpSystem : EntitySystem
+public sealed partial class WGEconomyDumpSystem : EntitySystem
 {
     [Dependency] private IResourceManager _resources = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -71,11 +73,22 @@ public sealed class WGEconomyDumpSystem : EntitySystem
     private readonly Dictionary<(Guid User, int Slot), TimeSpan> _alertedUntil = new();
     private readonly List<WGEconomyAlert> _alerts = new();
 
+    /// <summary>The random id that stands for each player in this round's dump while names are off.</summary>
+    private readonly Dictionary<Guid, Guid> _aliases = new();
+
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<RoundStartedEvent>(ev => Begin(ev.RoundId));
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => Finish());
+        Subs.CVar(_cfg, WGEconomyCVars.DumpEnabled, OnDumpEnabled, true);
+    }
+
+    /// <summary>Prepares the folder once the dump is on, and starts on the round in progress if there is one.</summary>
+    private void OnDumpEnabled(bool enabled)
+    {
+        if (!enabled)
+            return;
 
         Try(() =>
         {
@@ -83,6 +96,7 @@ public sealed class WGEconomyDumpSystem : EntitySystem
             _resources.UserData.WriteAllText(Folder / "SCHEMA.md", WGEconomySchema.Text);
             Prune();
         }, "prepare the economy dump folder");
+        WriteMeta(null);
     }
 
     public override void Shutdown()
@@ -128,8 +142,10 @@ public sealed class WGEconomyDumpSystem : EntitySystem
             character.Out -= write.Amount;
         Count(_kinds, write.Kind, write.Amount);
 
-        AppendLine(_bankLines, new WGEconomyBankLine(write.Time, RoundSeconds(), _round, write.UserId, character.Username,
-            write.Slot, character.Character, write.Kind, write.Note, write.Amount, write.BalanceAfter));
+        var names = _cfg.GetCVar(WGEconomyCVars.DumpNames);
+        AppendLine(_bankLines, new WGEconomyBankLine(write.Time, RoundSeconds(), _round, names ? write.UserId : Alias(write.UserId),
+            names ? character.Username : string.Empty, write.Slot, names ? character.Character : string.Empty, write.Kind,
+            write.Note, write.Amount, write.BalanceAfter));
         CheckIncome(key, character, write.Kind, write.Amount);
     }
 
@@ -158,8 +174,10 @@ public sealed class WGEconomyDumpSystem : EntitySystem
             company.Out -= entry.Amount;
         Count(_companyKinds, kind, entry.Amount);
 
+        // Company notes can name members, as the actor does.
+        var names = _cfg.GetCVar(WGEconomyCVars.DumpNames);
         AppendLine(_companyLines, new WGEconomyCompanyLine(entry.Time, RoundSeconds(), _round, companyId, name, kind,
-            entry.ActorName, entry.Note, entry.Amount, entry.BalanceAfter));
+            names ? entry.ActorName : string.Empty, names ? entry.Note : string.Empty, entry.Amount, entry.BalanceAfter));
     }
 
     /// <summary>The round so far: money in and out by label, the biggest winners and losers, companies and alerts.</summary>
@@ -185,6 +203,36 @@ public sealed class WGEconomyDumpSystem : EntitySystem
             Companies = _companies.Values.OrderByDescending(c => c.In + c.Out).ToList(),
             Alerts = _alerts.ToList(),
         };
+    }
+
+    /// <summary>The report as the dump holds it: without names or accounts unless they are turned on.</summary>
+    private WGEconomyReport DumpReport()
+    {
+        var report = Report();
+        if (_cfg.GetCVar(WGEconomyCVars.DumpNames))
+            return report;
+
+        return report with
+        {
+            TopGainers = report.TopGainers.Select(Nameless).ToList(),
+            TopLosers = report.TopLosers.Select(Nameless).ToList(),
+            Alerts = report.Alerts.Select(a => a with
+            {
+                UserId = Alias(a.UserId), Username = string.Empty, Character = string.Empty,
+            }).ToList(),
+        };
+    }
+
+    private WGEconomyCharacterTotal Nameless(WGEconomyCharacterTotal character)
+    {
+        return character with { UserId = Alias(character.UserId), Username = string.Empty, Character = string.Empty };
+    }
+
+    private Guid Alias(Guid user)
+    {
+        if (!_aliases.TryGetValue(user, out var alias))
+            _aliases[user] = alias = Guid.NewGuid();
+        return alias;
     }
 
     /// <summary>Writes the rows waiting since the last flush. Rows that fail to write are kept and tried again.</summary>
@@ -234,7 +282,7 @@ public sealed class WGEconomyDumpSystem : EntitySystem
         Flush();
         if (_cfg.GetCVar(WGEconomyCVars.DumpEnabled))
         {
-            var report = Report();
+            var report = DumpReport();
             Try(() => _resources.UserData.WriteAllText(RoundFolder(_round) / "summary.json",
                 JsonSerializer.Serialize(report, JsonIndented)), $"write the economy summary of round {_round}");
             WriteMeta(DateTime.UtcNow);
@@ -252,6 +300,7 @@ public sealed class WGEconomyDumpSystem : EntitySystem
         _income.Clear();
         _alertedUntil.Clear();
         _alerts.Clear();
+        _aliases.Clear();
     }
 
     private void WriteMeta(DateTime? ended)
@@ -405,7 +454,7 @@ public sealed record WGEconomyKindTotal
 }
 
 /// <summary>One character's money over the round.</summary>
-public sealed class WGEconomyCharacterTotal
+public sealed record WGEconomyCharacterTotal
 {
     public Guid UserId { get; init; }
     public string Username { get; init; } = string.Empty;
@@ -437,7 +486,7 @@ public sealed record WGEconomyAlert(DateTime Time, double RoundSeconds, Guid Use
     long Total, int Minutes, Dictionary<string, long> ByKind);
 
 /// <summary>The round's economy, for <c>economyreport</c> and <c>summary.json</c>.</summary>
-public sealed class WGEconomyReport
+public sealed record WGEconomyReport
 {
     public int SchemaVersion { get; init; } = WGEconomyDumpSystem.SchemaVersion;
     public int Round { get; init; }
