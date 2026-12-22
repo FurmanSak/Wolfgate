@@ -22,7 +22,11 @@ using Content.Shared._WG.CharacterSize;
 using Content.Shared._WG.RMCCore.Storage;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared.Humanoid;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
@@ -290,6 +294,14 @@ public sealed class CharacterSizeTest : InteractionTest
                 SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref attempt);
                 Assert.That(attempt.Cancelled, Is.EqualTo(id == "ClosetSteelBase"), id);
             }
+
+            SEntMan.System<MobStateSystem>().ChangeMobState(SPlayer, MobState.Dead);
+            foreach (var id in new[] { "ClosetSteelBase", "CrateFreezer" })
+            {
+                var attempt = new RMCInsertIntoEntityStorageAttemptEvent(SEntMan.SpawnAttachedTo(id, coords));
+                SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref attempt);
+                Assert.That(attempt.Cancelled, Is.False, $"A large corpse was refused by {id}.");
+            }
         });
     }
 
@@ -452,6 +464,40 @@ public sealed class AssistedCharacterSizeTest
             server.System<CarryingSystem>().DropCarried(carrier, held[0]);
             Assert.That(patients.Where(entities.HasComponent<BeingCarriedComponent>), Is.Empty);
             Assert.That(entities.HasComponent<CarryingComponent>(carrier), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Letting go of someone dragged with the free hand leaves the carried person carried, not stuck (report 2560).</summary>
+    [Test]
+    public async Task ReleasingDraggedPersonKeepsCarriedOne()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var carrier = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
+            server.System<SharedHumanoidAppearanceSystem>().LoadProfile(carrier,
+                profile.WithCharacterAppearance(profile.Appearance.WithWidth(2f).WithHeight(2f)));
+            var carried = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var dragged = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+
+            var carrying = server.System<CarryingSystem>();
+            var pulling = server.System<PullingSystem>();
+            Assert.That(carrying.TryCarry(carrier, carried));
+            Assert.That(pulling.TryStartPull(carrier, dragged), "The free hand should drag the second person.");
+            Assert.That(pulling.TryStopPull(dragged, entities.GetComponent<PullableComponent>(dragged)));
+
+            Assert.That(entities.TryGetComponent<CarryingComponent>(carrier, out var state), "Letting go of one person ended the carry of the other.");
+            Assert.That(state!.Carried, Is.EqualTo(carried));
+
+            carrying.DropCarried(carrier, carried);
+            Assert.That(entities.HasComponent<BeingCarriedComponent>(carried), Is.False);
+            Assert.That(entities.GetComponent<TransformComponent>(carried).ParentUid, Is.Not.EqualTo(carrier));
         });
         await pair.CleanReturnAsync();
     }

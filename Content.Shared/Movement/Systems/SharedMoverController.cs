@@ -48,6 +48,7 @@ public abstract partial class SharedMoverController : VirtualController
     [Dependency] private   SharedContainerSystem _container = default!;
     [Dependency] private   SharedMapSystem _mapSystem = default!;
     [Dependency] private   SharedGravitySystem _gravity = default!;
+    [Dependency] private Content.Shared._WG.Liquids.WGLiquidSystem _wgLiquids = default!; // WOLFGATE(Liquids): climb out of recessed floors
     [Dependency] private   SharedTransformSystem _transform = default!;
     [Dependency] private   TagSystem _tags = default!;
     [Dependency] private   IEntityManager _entities = default!; // Delta V-NoShoesSilentFootstepsComponent
@@ -325,6 +326,12 @@ public abstract partial class SharedMoverController : VirtualController
 
         velocity += wgFrame; // WOLFGATE(GridMomentum)
 
+        // WOLFGATE(Liquids) START: hold the mover inside the pool until the rim climb completes
+        if (tileDef is { WGBasinDepth: > 0 } && velocity != Vector2.Zero &&
+            !_wgLiquids.CanLeavePool((uid, mover), xform, tileDef, velocity * frameTime, wishDir))
+            velocity = Vector2.Zero;
+        // WOLFGATE END
+
         SetWishDir((uid, mover), wishDir);
 
         /*
@@ -364,6 +371,16 @@ public abstract partial class SharedMoverController : VirtualController
             {
                 var soundModifier = mover.Sprinting ? InputMoverComponent.SprintingSoundModifier
                     : InputMoverComponent.WalkingSoundModifier;
+
+                // WOLFGATE(Numob) START: mobs hear sprinting footsteps
+                // An NPC holds no walk button: it walks when steering moves it only by its walk input.
+                var wgNpcWalking = mover.CurTickWalkMovement != Vector2.Zero && mover.CurTickSprintMovement == Vector2.Zero;
+                if (mover.Sprinting && !wgNpcWalking && !Timing.InPrediction)
+                {
+                    var wgStep = new Content.Shared._WG.Numob.MobFootstepEvent(uid);
+                    RaiseLocalEvent(ref wgStep);
+                }
+                // WOLFGATE END
 
                 var audioParams = sound.Params
                     .WithVolume(sound.Params.Volume + soundModifier)

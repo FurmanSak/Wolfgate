@@ -105,6 +105,10 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 - [`Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.cs`](../../../Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.cs)
 - [`Content.Shared/_WG/CharacterSize/WGShoulderRideComponent.cs`](../../../Content.Shared/_WG/CharacterSize/WGShoulderRideComponent.cs)
 
+### Client
+
+- [`Content.Client/_WG/CharacterSize/CharacterSizeOverhead.cs`](../../../Content.Client/_WG/CharacterSize/CharacterSizeOverhead.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs)
@@ -127,7 +131,7 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/CharacterSize/CharacterSize.xml`](../../../Resources/ServerInfo/_WG/CharacterSize/CharacterSize.xml)
+- [`Resources/ServerInfo/_WG/CharacterSize/CharacterSize.md`](../../../Resources/ServerInfo/_WG/CharacterSize/CharacterSize.md)
 
 ### Tools
 
@@ -143,9 +147,13 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
   - a marking can change the frame even without a preview rebuild
   - refresh the profile when its body arrives
   - stop listening for custom bodies
+- [`Content.Client/Overlays/EntityHealthBarOverlay.cs`](../../../Content.Client/Overlays/EntityHealthBarOverlay.cs): a tall character's bar goes over its head, not its face
+- [`Content.Client/StatusIcon/StatusIconOverlay.cs`](../../../Content.Client/StatusIcon/StatusIconOverlay.cs): a tall character's icons go by its head, as its health bar does
 - [`Content.Client/Weapons/Melee/MeleeWeaponSystem.cs`](../../../Content.Client/Weapons/Melee/MeleeWeaponSystem.cs): a large body and attack modes adjust reach
 - [`Content.Server/_EE/Carrying/CarryingSystem.cs`](../../_EE/Carrying/CarryingSystem.cs)
   - volunteer to support a lift
+  - letting go of someone dragged by the other hand left the carried one inside the carrier
+  - not whoever the other hand drags
   - a rescuer can leave during the pickup
   - include powered suits and a second rescuer
   - a much larger carrier uses one hand
@@ -181,6 +189,5 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 - [`Content.Shared/Slippery/SlipperySystem.cs`](../../../Content.Shared/Slippery/SlipperySystem.cs): adjust the launch without changing the surface or knockdown duration
 - [`Content.Shared/Standing/StandingStateSystem.cs`](../../../Content.Shared/Standing/StandingStateSystem.cs): use the same size response for footsteps and body falls
 - [`Resources/Prototypes/Entities/Structures/Furniture/chairs.yml`](../../../Resources/Prototypes/Entities/Structures/Furniture/chairs.yml): limit the load on wooden chairs
-- [`Resources/Prototypes/Guidebook/newplayer.yml`](../../../Resources/Prototypes/Guidebook/newplayer.yml): explain profile measurements and clearance
 
 <!-- WOLFGATE-GENERATED END -->

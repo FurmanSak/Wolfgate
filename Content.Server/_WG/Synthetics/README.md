@@ -113,7 +113,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.xml`](../../../Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.xml)
+- [`Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.md`](../../../Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.md)
 
 ## Non-modular edits
 
@@ -121,6 +121,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.Shared/_Onyx/Wounds/BodyPartFunctionalitySystem.cs`](../../../Content.Shared/_Onyx/Wounds/BodyPartFunctionalitySystem.cs): a chassis part isolated from the panel has no servos.
 - [`Content.Shared/_Onyx/Wounds/PainSystem.cs`](../../../Content.Shared/_Onyx/Wounds/PainSystem.cs): a chassis part isolated from the panel has its damage sensors off.
 - [`Content.Shared/Speech/Components/DamagedSiliconAccentComponent.cs`](../../../Content.Shared/Speech/Components/DamagedSiliconAccentComponent.cs): a dead zone, so a scratched chassis still speaks clearly.
+- [`Resources/Locale/en-US/_Mono/reagents/technological.ftl`](../../../Resources/Locale/en-US/_Mono/reagents/technological.ftl): named apart from the nanites that repair a Synth
 - [`Resources/Prototypes/_EinsteinEngines/Body/Organs/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Body/Organs/ipc.yml): the pump processes contaminants such as Letoferol; the chassis filter flushes all else
 - [`Resources/Prototypes/_EinsteinEngines/Body/Parts/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Body/Parts/ipc.yml)
   - the radiation collector's slot
