@@ -85,6 +85,8 @@ namespace Content.Server.Database
         public DbSet<WolfgateShipCommandPreset> WolfgateShipCommandPreset { get; set; } = null!; // WOLFGATE(ShipCommand): players' ship presets
         public DbSet<WolfgateNanoChatNumber> WolfgateNanoChatNumber { get; set; } = null!; // WOLFGATE(NanoChat): each character's number
         public DbSet<WolfgatePainting> WolfgatePainting { get; set; } = null!; // WOLFGATE(Paintings): the art catalogue
+        public DbSet<WolfgatePowderCreation> WolfgatePowderCreation { get; set; } = null!; // WOLFGATE(PowderToy): creations in the shared gallery
+        public DbSet<WolfgatePowderLike> WolfgatePowderLike { get; set; } = null!; // WOLFGATE(PowderToy): each player's +1s
         public DbSet<WolfgateCharacterFaction> WolfgateCharacterFaction { get; set; } = null!; // WOLFGATE(FactionLock): per-character faction lock
         public DbSet<WolfgateAdminObserver> WolfgateAdminObserver { get; set; } = null!; // WOLFGATE(AdminObserver): admins' observer settings
         // WOLFGATE(Mentors) START: the mentor roster and applications to join it
@@ -600,6 +602,12 @@ namespace Content.Server.Database
                 .HasForeignKey(r => r.CompanyId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<WolfgateCompanyRank>()
+                .HasOne(r => r.ParentRank)
+                .WithMany()
+                .HasForeignKey(r => r.ParentRankId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             modelBuilder.Entity<WolfgateCompanyMember>()
                 .HasOne(m => m.Company)
                 .WithMany(c => c.Members)
@@ -653,6 +661,24 @@ namespace Content.Server.Database
 
             modelBuilder.Entity<WolfgateBankLedger>()
                 .HasIndex(l => new { l.ProfileId, l.Time });
+            // WOLFGATE END
+
+            // WOLFGATE(PowderToy) START: each creation once, and one +1 from a player, which goes with the creation
+            modelBuilder.Entity<WolfgatePowderCreation>()
+                .HasIndex(c => c.Hash)
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgatePowderLike>()
+                .HasKey(l => new { l.CreationId, l.UserId });
+
+            modelBuilder.Entity<WolfgatePowderLike>()
+                .HasOne(l => l.Creation)
+                .WithMany(c => c.Likes)
+                .HasForeignKey(l => l.CreationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgatePowderLike>()
+                .HasIndex(l => l.UserId);
             // WOLFGATE END
 
             // WOLFGATE(FactionLock) START: a character's faction lock goes with the character
@@ -2377,7 +2403,7 @@ namespace Content.Server.Database
         public List<WolfgateCompanyMember> Members { get; set; } = null!;
     }
 
-    /// <summary>A rank in a company; lower order is higher rank.</summary>
+    /// <summary>A rank in a company, in a tree under the owner.</summary>
     public class WolfgateCompanyRank
     {
         [Key]
@@ -2386,6 +2412,11 @@ namespace Content.Server.Database
         public int CompanyId { get; set; }
         public WolfgateCompany Company { get; set; } = null!;
 
+        /// <summary>The rank this one answers to, which manages it; null for directly under the owner.</summary>
+        public int? ParentRankId { get; set; }
+        public WolfgateCompanyRank? ParentRank { get; set; }
+
+        /// <summary>Place in the company's list, which runs level by level from the owner; it sorts ranks and gives no authority.</summary>
         public int Order { get; set; }
 
         [Required, MaxLength(32)]
@@ -2754,6 +2785,57 @@ namespace Content.Server.Database
         public Profile Profile { get; set; } = null!;
 
         public int Number { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(PowderToy) START: the shared gallery
+    /// <summary>A Powder Toy creation in the shared gallery.</summary>
+    public class WolfgatePowderCreation
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid AuthorUserId { get; set; }
+
+        /// <summary>The author's username when they shared it.</summary>
+        [Required, MaxLength(64)]
+        public string AuthorName { get; set; } = null!;
+
+        [Required, MaxLength(64)]
+        public string Title { get; set; } = null!;
+
+        [Required, MaxLength(256)]
+        public string Description { get; set; } = null!;
+
+        /// <summary>SHA-256 of the save, in lowercase hex.</summary>
+        [Required, MaxLength(64)]
+        public string Hash { get; set; } = null!;
+
+        public int Particles { get; set; }
+
+        [Required]
+        public byte[] Save { get; set; } = null!;
+
+        /// <summary>Red, green and blue bytes, deflated.</summary>
+        [Required]
+        public byte[] Thumbnail { get; set; } = null!;
+
+        public DateTime CreatedAt { get; set; }
+
+        /// <summary>Removed by a moderator: hidden, never sent and can't be shared again.</summary>
+        public bool Removed { get; set; }
+
+        public List<WolfgatePowderLike> Likes { get; set; } = null!;
+    }
+
+    /// <summary>A player's +1 on a creation.</summary>
+    public class WolfgatePowderLike
+    {
+        public int CreationId { get; set; }
+
+        public WolfgatePowderCreation Creation { get; set; } = null!;
+
+        public Guid UserId { get; set; }
     }
     // WOLFGATE END
 

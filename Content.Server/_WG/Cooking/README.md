@@ -14,6 +14,7 @@ becomes a meal from raw ingredients in one step.
   seconds; left on, it smokes, then burns to a mess. Food with no such recipe still cooks if heat alone makes it
   something: a kitchen recipe of that one item and no reagents (dough into bread, cake batter into cake), or its
   construction graph's heating step (raw meat, cutlets and bacon into cooked ones, coffee beans roasting on).
+  Plain clothes cook too, into dishes for moths (module `RaceMoth`), and any with something in the pockets are refused.
 - **Hearth window** (`WGHearthUiKey`, `WGCookingSystem.Minding`): every hearth declares it in its `UserInterface`
   (the stove and camp stove here, the microwave and the range by marked edits; `HearthMindingTest` checks none is
   missed). It opens when a player puts food in the pan or the oven, or from the *Tend the hearth* verb, and shows what
@@ -111,6 +112,7 @@ the script back in line first.
 - [`Content.Server/_WG/Cooking/WGMealSystem.Seasoning.cs`](WGMealSystem.Seasoning.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Tending.cs`](WGMealSystem.Tending.cs)
 - [`Content.Server/_WG/Cooking/WGOrganMendSystem.cs`](WGOrganMendSystem.cs)
+- [`Content.Server/_WG/Cooking/WGStewIngredientEvent.cs`](WGStewIngredientEvent.cs)
 
 ### Shared
 
@@ -180,6 +182,7 @@ the script back in line first.
 - [`Resources/Prototypes/_WG/Cooking/handcraft.yml`](../../../Resources/Prototypes/_WG/Cooking/handcraft.yml)
 - [`Resources/Prototypes/_WG/Cooking/kitchen.yml`](../../../Resources/Prototypes/_WG/Cooking/kitchen.yml)
 - [`Resources/Prototypes/_WG/Cooking/messkit.yml`](../../../Resources/Prototypes/_WG/Cooking/messkit.yml)
+- [`Resources/Prototypes/_WG/Cooking/mocktails.yml`](../../../Resources/Prototypes/_WG/Cooking/mocktails.yml)
 - [`Resources/Prototypes/_WG/Cooking/seasoning.yml`](../../../Resources/Prototypes/_WG/Cooking/seasoning.yml)
 - [`Resources/Prototypes/_WG/Cooking/work.yml`](../../../Resources/Prototypes/_WG/Cooking/work.yml)
 
@@ -188,6 +191,7 @@ the script back in line first.
 - [`Resources/Locale/en-US/_WG/Cooking/brewing.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/brewing.ftl)
 - [`Resources/Locale/en-US/_WG/Cooking/cooking.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/cooking.ftl)
 - [`Resources/Locale/en-US/_WG/Cooking/kitchen.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/kitchen.ftl)
+- [`Resources/Locale/en-US/_WG/Cooking/mocktails.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/mocktails.ftl)
 - [`Resources/Locale/en-US/_WG/Cooking/recipes.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/recipes.ftl)
 
 ### Textures

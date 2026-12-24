@@ -26,6 +26,10 @@ builds on it with the unanchorable base, so it has no `Anchorable`, isn't pullab
 stay unanchorable. In the same change asteroid rocks moved to the `StructuralInorganic` damage container
 (AsteroidMining), so they also take the Structural part of ship-collision damage and break up sooner when rammed.
 
+How well someone aims (`PlayerAccuracyModifier`: Oni, grown Reptilian claws) multiplies the spread a gun has in hand, after
+the two-handed grip and the attachments. `WGHeldGunSpreadEvent` asks the holder at that point. With `beforeGrip`, as on
+the Chimera, it multiplies the loose spread first, and the grip then takes off only its usual share.
+
 Entry points: the `GunSystem.Prediction` partials (shared, client and server), `impacts.yml` with the sounds under
 `Resources/Audio/_WG/Weapons`, and `WGContractorMosinLoadout`. `WGGunPredictionTest` covers prediction.
 
@@ -97,6 +101,13 @@ the CHARON keeps firing without a click in the loader window per slug. `WGLoader
 The Echidna's salvaged one (`WGWeaponTurretCharonSalvaged`) has neither that nor a device link, so it is loaded by hand
 only. It is a prototype of its own because repairs rebuild a part from its prototype, not from edits made on the map.
 
+A crowbar levers a loose ship gun onto a clear tile near the user, with room for all of it, out of a wall it is wedged in
+(`WGLooseShipGunSystem`). It takes only a gun a wrench can unbolt and that is already unbolted, raises the same
+`UnanchorAttemptEvent` a wrench does, and never moves a gun to another grid; a gun adrift in space comes onto the user's.
+
+An ammo box used in hand puts its next round in the free hand, and a click on a bandolier with the box fills it, as does
+any storage that holds rounds but not the box (`SharedGunSystem.AmmoBox.cs`, `AmmoBoxHandlingTest`).
+
 Guns above 5 shots/s play the networked gunshot sound at most once per 0.2 s. The shooter still hears every shot
 predicted on their own client; this only cuts the audio entities other players receive (`GunSystem.WGGunshotAudio.cs`,
 `GunshotAudioThrottleTest`).
@@ -131,6 +142,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Server/_WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs`](Ranged/Systems/GunSystem.Prediction.cs)
 - [`Content.Server/_WG/Weapons/Ranged/Systems/GunSystem.WGGunshotAudio.cs`](Ranged/Systems/GunSystem.WGGunshotAudio.cs)
 - [`Content.Server/_WG/Weapons/Ranged/Systems/WGLoaderAutoFeedSystem.cs`](Ranged/Systems/WGLoaderAutoFeedSystem.cs)
+- [`Content.Server/_WG/Weapons/WGLooseShipGunSystem.cs`](WGLooseShipGunSystem.cs)
 
 ### Shared
 
@@ -139,9 +151,12 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoBox.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoBox.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs)
+- [`Content.Shared/_WG/Weapons/WGHeldGunSpreadEvent.cs`](../../../Content.Shared/_WG/Weapons/WGHeldGunSpreadEvent.cs)
+- [`Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs`](../../../Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs)
 
 ### Client
 
@@ -152,13 +167,16 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Weapons/AmmoBoxHandlingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/AmmoBoxHandlingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ArmorPiercingRoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ArmorPiercingRoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/AttachmentWieldBonusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/AttachmentWieldBonusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/CatcherAmmoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/CatcherAmmoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/EventGridHardpointTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/EventGridHardpointTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/GunshotAudioThrottleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/GunshotAudioThrottleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/HeldGunSpreadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HeldGunSpreadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/HitscanJumpShooterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HitscanJumpShooterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/HitscanPointBlankTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HitscanPointBlankTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/NpcHitscanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/NpcHitscanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ProjectileSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ProjectileSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs)
@@ -184,6 +202,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Weapons/loose-ship-gun.ftl`](../../../Resources/Locale/en-US/_WG/Weapons/loose-ship-gun.ftl)
 - [`Resources/Locale/en-US/_WG/Weapons/weapons.ftl`](../../../Resources/Locale/en-US/_WG/Weapons/weapons.ftl)
 
 ### Textures
@@ -276,6 +295,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
   - collisions that arrived outside a first-time tick, handled on the next one
   - SharedGunSystem.OnShootRequest replays RequestShootEvent when repredicting instead
   - sweep copies fired this tick before physics moves them
+  - off every map its coordinates name itself, and setting those throws
   - moved to SharedGunSystem.OnShootRequest, which now replays RequestShootEvent when repredicting
   - hits go through Hit, filtered like the server and deferred off first-time ticks
   - same filter as SharedProjectileSystem.OnStartCollide, which skips predicted copies
@@ -326,6 +346,8 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
   - cap networked gunshot audio for guns above 5 shots/s
   - links to the shooter's predicted copy, see _WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs
   - LinearSpread and GetRecoilAngle moved to _WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs so the client can predict them
+- [`Content.Shared/_DV/Weapons/Ranged/Components/PlayerAccuracyModifierComponent.cs`](../../../Content.Shared/_DV/Weapons/Ranged/Components/PlayerAccuracyModifierComponent.cs): the multiplier applies to the spread the gun has in hand
+- [`Content.Shared/_DV/Weapons/Ranged/Systems/PlayerAccuracyModifierSystem.cs`](../../../Content.Shared/_DV/Weapons/Ranged/Systems/PlayerAccuracyModifierSystem.cs): the multiplier applies to the spread the gun has in hand
 - [`Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs`](../../../Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs)
   - moved above the gun refresh, which reads the wield values
   - a gun deleted in someone's hand refreshes on the way out and can't take components
@@ -353,6 +375,9 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Shared/Weapons/Hitscan/Systems/HitscanReflectSystem.cs`](../../../Content.Shared/Weapons/Hitscan/Systems/HitscanReflectSystem.cs): a predicted beam is drawn client-side only; reflections are rolled on the server
 - [`Content.Shared/Weapons/Ranged/Components/GunComponent.cs`](../../../Content.Shared/Weapons/Ranged/Components/GunComponent.cs): predicted recoil
 - [`Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs`](../../../Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs): predicted shot effects
+- [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Ballistic.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Ballistic.cs)
+  - a box fills a bandolier
+  - a box's round goes to a free hand
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Battery.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Battery.cs)
   - restore projectile prototypes for client-predicted shots
   - replicate projectile prototypes for client-predicted shots
@@ -360,6 +385,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
   - one path for both sides that links predicted projectiles
   - a shot at a target on the shooter's own spot has no direction to trace
   - unequipping during deletion must not add attachment components back to a terminating entity
+  - the holder's own aim counts after the grip and the attachments
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs)
   - a cancelled transfer still moved rounds
   - a slot can hold a round that is gone or not yet received; clear it without touching it
@@ -378,6 +404,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Pistols/pistol.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Pistols/pistol.yml): this ballistic sidearm and its children (Hawk-4, Dragoon, registered copy) fire alongside a shield
 - [`Resources/Prototypes/_Mono/Catalogs/Fills/Backpacks/npc_loot_NT.yml`](../../../Resources/Prototypes/_Mono/Catalogs/Fills/Backpacks/npc_loot_NT.yml): armor-piercing rounds were removed
 - [`Resources/Prototypes/_Mono/Entities/Markers/Spawners/Random/Loot/weapons.yml`](../../../Resources/Prototypes/_Mono/Entities/Markers/Spawners/Random/Loot/weapons.yml): armor-piercing rounds were removed from the POI ammo tables
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_base.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_base.yml): a chimera stays as bad with two-handed guns as it was
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml): material bullet impacts
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml): the one-handed shotgun fires beside a raised shield, less accurately
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/ui_energy_weapons.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/ui_energy_weapons.yml): a pistol fires beside a shield, whatever its base
