@@ -19,6 +19,7 @@
   - BorgModuleTool
   - BorgModuleSurgery # Shitmed Change
   - WGBorgModulePhotography # WOLFGATE(Photography)
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
 
 - type: latheRecipePack
   id: BorgModulesDynamic
@@ -37,6 +38,10 @@
   - MedicalCyberneticEyes
   - DexLeftHand
   - DexRightHand
+  # WOLFGATE(Synthetics) START: the synthetics' speed part
+  - WGOrganSurgePump
+  - WGOrganSurgeSynthHeart
+  # WOLFGATE END
 
 - type: latheRecipePack
   id: BorgLimbsStatic

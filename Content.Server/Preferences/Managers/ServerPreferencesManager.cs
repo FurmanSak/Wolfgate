@@ -65,6 +65,8 @@ namespace Content.Server.Preferences.Managers
             var index = message.SelectedCharacterIndex;
             var userId = message.MsgChannel.UserId;
 
+            await WaitForViperPayment(userId); // WOLFGATE(VgContracts): a new character's save waits for the payment, so picking it does too
+
             if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
             {
                 Logger.WarningS("prefs", $"User {userId} tried to modify preferences before they loaded.");
@@ -137,7 +139,16 @@ namespace Content.Server.Preferences.Managers
                 return;
 
             var curPrefs = prefsData.Prefs!;
+            // WOLFGATE(Traits) START: a client can keep a trait its species was barred from later, not add it
+            if (!authoritative && profile is HumanoidCharacterProfile wgKeeper)
+                profile = Content.Shared._WG.Traits.WGClosedTraits.WithoutNew(wgKeeper, slot, curPrefs.Characters, _protos);
+            // WOLFGATE END
             var session = _playerManager.GetSessionById(userId);
+
+            // WOLFGATE(Biotype) START: a client can keep a trait its biotype was barred from later, not add it
+            if (!authoritative && profile is HumanoidCharacterProfile wgSent)
+                profile = Content.Shared._WG.Biotype.WGBiotypeGates.WithoutNewKeptTraits(wgSent, slot, curPrefs.Characters, _protos);
+            // WOLFGATE END
 
             profile.EnsureValid(session, _dependencies);
 
@@ -185,10 +196,9 @@ namespace Content.Server.Preferences.Managers
                 [slot] = profile
             };
 
-            // WOLFGATE(InRoundCreator) START: a client saving another slot mid-round does not select it
+            // WOLFGATE(InRoundCreator) START: saving a character doesn't select it, only the player's own choice does
             // prefsData.Prefs = new PlayerPreferences(profiles, slot, curPrefs.AdminOOCColor);
-            var selected = !authoritative && SelectionLocked(userId) ? curPrefs.SelectedCharacterIndex : slot;
-            prefsData.Prefs = new PlayerPreferences(profiles, selected, curPrefs.AdminOOCColor);
+            prefsData.Prefs = new PlayerPreferences(profiles, curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor);
             // WOLFGATE END
             var wgUnrecorded = WgHoldCharges(userId, slot, wgCharges); // WOLFGATE(BankLedger): the cached profile carries these, and those of a save that failed
 

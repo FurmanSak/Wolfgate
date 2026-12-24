@@ -2,10 +2,11 @@
 
 Character traits ported from Meridian Rift's quirks, picked in the character editor like any other trait. This first
 set only covers quirks that run on components Wolfgate already has: Deaf, Pseudobulbar Affect, Illuminated, Fragility,
-Rad Fiend, Hardened Soles and the Canine and Avian speech traits.
+Rad Fiend, Hardened Soles and the Canine, Avian and Reptilian speech traits.
 
 Entry points: the trait prototypes in `Resources/Prototypes/_WG/MeridianTraits/traits.yml`, and
-`WGPermanentDeafSystem`, which puts `DeafComponent` back after a knockout or a deaf status removes it.
+`WGPermanentDeafSystem`, which puts `DeafComponent` back after a knockout or a deaf status removes it. Avian Traits runs
+on `WGSquawkAccentSystem`, which ends about one line in twenty with a squawk.
 
 Fragility and Rad Fiend each add a `DamageProtectionBuff`, as Dermal Armor and Hardened Lymphocytes do. A mob holds
 one such component, so `WGDamageBuffSystem` (Traits) merges a second buff's modifiers into it under their own keys. The
@@ -120,6 +121,8 @@ to. Peanut butter in the blood cake is sugar here.
 - [`Content.Server/_WG/MeridianTraits/WGMailGoodiesEvent.cs`](WGMailGoodiesEvent.cs)
 - [`Content.Server/_WG/MeridianTraits/WGPermanentDeafComponent.cs`](WGPermanentDeafComponent.cs)
 - [`Content.Server/_WG/MeridianTraits/WGPermanentDeafSystem.cs`](WGPermanentDeafSystem.cs)
+- [`Content.Server/_WG/MeridianTraits/WGSquawkAccentComponent.cs`](WGSquawkAccentComponent.cs)
+- [`Content.Server/_WG/MeridianTraits/WGSquawkAccentSystem.cs`](WGSquawkAccentSystem.cs)
 
 ### Shared
 
