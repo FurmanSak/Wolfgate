@@ -126,6 +126,7 @@ Skipped ("dirty-disposed").
 - [`Content.Server/_WG/Wolfmed/Emp/WolfmedEmpRecoveryComponent.cs`](Emp/WolfmedEmpRecoveryComponent.cs)
 - [`Content.Server/_WG/Wolfmed/Emp/WolfmedEmpSystem.cs`](Emp/WolfmedEmpSystem.cs)
 - [`Content.Server/_WG/Wolfmed/EntityEffects/WolfmedSealBleeds.cs`](EntityEffects/WolfmedSealBleeds.cs)
+- [`Content.Server/_WG/Wolfmed/Explosion/WolfmedDecapitateWearerOnTriggerSystem.cs`](Explosion/WolfmedDecapitateWearerOnTriggerSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Explosion/WolfmedExplosionSystem.cs`](Explosion/WolfmedExplosionSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Gore/WolfmedBleedSpurtSystem.cs`](Gore/WolfmedBleedSpurtSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Gore/WolfmedCleanSplatsReaction.cs`](Gore/WolfmedCleanSplatsReaction.cs)
@@ -285,6 +286,7 @@ Skipped ("dirty-disposed").
 - [`Content.Shared/_WG/Wolfmed/Damage/WolfmedTreatmentOverlay.cs`](../../../Content.Shared/_WG/Wolfmed/Damage/WolfmedTreatmentOverlay.cs)
 - [`Content.Shared/_WG/Wolfmed/Damage/WolfmedWoundOverlay.cs`](../../../Content.Shared/_WG/Wolfmed/Damage/WolfmedWoundOverlay.cs)
 - [`Content.Shared/_WG/Wolfmed/DoAfter/WolfmedFractureDoAfterSystem.cs`](../../../Content.Shared/_WG/Wolfmed/DoAfter/WolfmedFractureDoAfterSystem.cs)
+- [`Content.Shared/_WG/Wolfmed/Emp/SharedCuffableSystem.Shorted.cs`](../../../Content.Shared/_WG/Wolfmed/Emp/SharedCuffableSystem.Shorted.cs)
 - [`Content.Shared/_WG/Wolfmed/EntityEffects/MendFractures.cs`](../../../Content.Shared/_WG/Wolfmed/EntityEffects/MendFractures.cs)
 - [`Content.Shared/_WG/Wolfmed/EntityEffects/StaminaDamageCondition.cs`](../../../Content.Shared/_WG/Wolfmed/EntityEffects/StaminaDamageCondition.cs)
 - [`Content.Shared/_WG/Wolfmed/EntityEffects/SuppressPain.cs`](../../../Content.Shared/_WG/Wolfmed/EntityEffects/SuppressPain.cs)
@@ -300,6 +302,7 @@ Skipped ("dirty-disposed").
 - [`Content.Shared/_WG/Wolfmed/Examine/WolfmedLookReport.cs`](../../../Content.Shared/_WG/Wolfmed/Examine/WolfmedLookReport.cs)
 - [`Content.Shared/_WG/Wolfmed/Examine/WolfmedLookTag.cs`](../../../Content.Shared/_WG/Wolfmed/Examine/WolfmedLookTag.cs)
 - [`Content.Shared/_WG/Wolfmed/Examine/WolfmedVisualInspectionSystem.cs`](../../../Content.Shared/_WG/Wolfmed/Examine/WolfmedVisualInspectionSystem.cs)
+- [`Content.Shared/_WG/Wolfmed/Explosion/WolfmedDecapitateWearerOnTriggerComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Explosion/WolfmedDecapitateWearerOnTriggerComponent.cs)
 - [`Content.Shared/_WG/Wolfmed/Gore/WolfmedGoreComponents.cs`](../../../Content.Shared/_WG/Wolfmed/Gore/WolfmedGoreComponents.cs)
 - [`Content.Shared/_WG/Wolfmed/Gore/WolfmedGoreSpecs.cs`](../../../Content.Shared/_WG/Wolfmed/Gore/WolfmedGoreSpecs.cs)
 - [`Content.Shared/_WG/Wolfmed/Hud/WolfmedSyntheticHudComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Hud/WolfmedSyntheticHudComponent.cs)
@@ -345,6 +348,7 @@ Skipped ("dirty-disposed").
 - [`Content.Shared/_WG/Wolfmed/Wounds/PlateletFactoriesComponent.Wolfmed.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/PlateletFactoriesComponent.Wolfmed.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedArmorEvents.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedArmorEvents.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedBleedGateSystem.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedBleedGateSystem.cs)
+- [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedBodyHitEvent.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedBodyHitEvent.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedBurnFluidComponents.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedBurnFluidComponents.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedCauteryProfilePrototype.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedCauteryProfilePrototype.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedChemicalBurnComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedChemicalBurnComponent.cs)
@@ -498,6 +502,7 @@ Skipped ("dirty-disposed").
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBluntWoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBluntWoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBobMeleeSoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBobMeleeSoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBobSoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBobSoundsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBombCollarTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBombCollarTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBorgInstrumentsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBorgInstrumentsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBrainTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBrainTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBugfixPassTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBugfixPassTest.cs)
@@ -1322,6 +1327,7 @@ Skipped ("dirty-disposed").
   - M1a: P22, once a second; see TickInterval.
   - a medical pod holds internal bleeds too
   - Wolfgate's TryModifyBloodLevel takes (EntityUid, amount, component?); the tuple
+- [`Content.Server/_Shitmed/Cybernetics/CyberneticsSystem.cs`](../../_Shitmed/Cybernetics/CyberneticsSystem.cs): clients predict cuffing hands that are off
 - [`Content.Server/_Shitmed/DelayedDeath/DelayedDeathSystem.cs`](../../_Shitmed/DelayedDeath/DelayedDeathSystem.cs)
   - BRAIN
   - BRAIN: a missing heart is cardiac arrest on a wound host, not a countdown to death.
@@ -1754,11 +1760,17 @@ Skipped ("dirty-disposed").
   - playtest 5, a body that died asleep stayed stunned and knocked down once revived.
 - [`Content.Shared/Body/Part/BodyPartComponent.cs`](../../../Content.Shared/Body/Part/BodyPartComponent.cs): HOOK 21 - P3-4 Option B needs AfterAutoHandleStateEvent on detached parts.
 - [`Content.Shared/Body/Systems/SharedBodySystem.Parts.cs`](../../../Content.Shared/Body/Systems/SharedBodySystem.Parts.cs)
+  - only the end of an EMP brings a shorted limb back; its own shock damage did so at once
   - playtest 2, a wound host with no working leg drags itself on its arms.
   - playtest 2
 - [`Content.Shared/Body/Systems/SharedInternalsSystem.cs`](../../../Content.Shared/Body/Systems/SharedInternalsSystem.cs)
   - the alert is the one unguarded path
   - a dead, critical or unconscious body can't reach for its own valve
+- [`Content.Shared/Cuffs/SharedCuffableSystem.cs`](../../../Content.Shared/Cuffs/SharedCuffableSystem.cs)
+  - cuffs come off when a hand that an EMP switched off is lost
+  - cuffs stay on hands that an EMP switched off
+  - the server decides; a client may hear of the hand before it hears of the EMP
+  - cuffs hold the hands again once an EMP is over
 - [`Content.Shared/Damage/Components/DamageableComponent.cs`](../../../Content.Shared/Damage/Components/DamageableComponent.cs): one shared default instead of a list and a dictionary on every damageable entity.
 - [`Content.Shared/Damage/Systems/DamageableSystem.cs`](../../../Content.Shared/Damage/Systems/DamageableSystem.cs)
   - Wolfmed routing seam event (DamageDealtEvent).
@@ -1994,6 +2006,7 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/_Mono/Entities/Clothing/Head/Helmets/bulletproof_helmets.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Head/Helmets/bulletproof_helmets.yml): WP11-3, P3-D6: locational armour coverage
 - [`Resources/Prototypes/_Mono/Entities/Clothing/Head/Helmets/ussp.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Head/Helmets/ussp.yml): P6, P3-D6: locational armour coverage
 - [`Resources/Prototypes/_Mono/Entities/Clothing/Head/modsuit.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Head/modsuit.yml): P6, P3-D6: locational armour coverage
+- [`Resources/Prototypes/_Mono/Entities/Clothing/Neck/misc.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Neck/misc.yml): the blast decapitates the wearer
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Armor/bulletproof_vests.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Armor/bulletproof_vests.yml): WP11-3, P3-D6: locational armour coverage
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Vests/vests.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Vests/vests.yml): P6, P3-D6: locational armour coverage
 - [`Resources/Prototypes/_Mono/Entities/Objects/Tools/nanite_applicator.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Tools/nanite_applicator.yml)

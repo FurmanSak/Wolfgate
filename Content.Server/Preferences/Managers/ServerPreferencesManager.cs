@@ -139,7 +139,16 @@ namespace Content.Server.Preferences.Managers
                 return;
 
             var curPrefs = prefsData.Prefs!;
+            // WOLFGATE(Traits) START: a client can keep a trait its species was barred from later, not add it
+            if (!authoritative && profile is HumanoidCharacterProfile wgKeeper)
+                profile = Content.Shared._WG.Traits.WGClosedTraits.WithoutNew(wgKeeper, slot, curPrefs.Characters, _protos);
+            // WOLFGATE END
             var session = _playerManager.GetSessionById(userId);
+
+            // WOLFGATE(Biotype) START: a client can keep a trait its biotype was barred from later, not add it
+            if (!authoritative && profile is HumanoidCharacterProfile wgSent)
+                profile = Content.Shared._WG.Biotype.WGBiotypeGates.WithoutNewKeptTraits(wgSent, slot, curPrefs.Characters, _protos);
+            // WOLFGATE END
 
             profile.EnsureValid(session, _dependencies);
 
